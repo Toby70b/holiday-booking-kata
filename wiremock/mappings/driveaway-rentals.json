@@ -1,0 +1,90 @@
+{
+  "mappings": [
+    {
+      "name": "DriveAway - economy rental",
+      "request": {
+        "method": "POST",
+        "url": "/driveaway/api/rentals",
+        "bodyPatterns": [ { "matchesJsonPath": "$[?(@.carGroup == 'EDMR')]" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "rentalId": "DA-{{randomValue length=8 type='ALPHANUMERIC' uppercase=true}}",
+          "status": "BOOKED",
+          "dailyRate": "32.00",
+          "currency": "GBP"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "DriveAway - compact rental",
+      "request": {
+        "method": "POST",
+        "url": "/driveaway/api/rentals",
+        "bodyPatterns": [ { "matchesJsonPath": "$[?(@.carGroup == 'CDMR')]" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "rentalId": "DA-{{randomValue length=8 type='ALPHANUMERIC' uppercase=true}}",
+          "status": "BOOKED",
+          "dailyRate": "41.50",
+          "currency": "GBP"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "DriveAway - estate rental",
+      "request": {
+        "method": "POST",
+        "url": "/driveaway/api/rentals",
+        "bodyPatterns": [ { "matchesJsonPath": "$[?(@.carGroup == 'IWMR')]" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "rentalId": "DA-{{randomValue length=8 type='ALPHANUMERIC' uppercase=true}}",
+          "status": "BOOKED",
+          "dailyRate": "55.00",
+          "currency": "GBP"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "DriveAway - SUV rental",
+      "request": {
+        "method": "POST",
+        "url": "/driveaway/api/rentals",
+        "bodyPatterns": [ { "matchesJsonPath": "$[?(@.carGroup == 'SFAR')]" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "rentalId": "DA-{{randomValue length=8 type='ALPHANUMERIC' uppercase=true}}",
+          "status": "BOOKED",
+          "dailyRate": "78.00",
+          "currency": "GBP"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "DriveAway - cancel rental",
+      "request": {
+        "method": "DELETE",
+        "urlPathPattern": "/driveaway/api/rentals/DA-[A-Z0-9]+"
+      },
+      "response": {
+        "status": 204
+      }
+    }
+  ]
+}

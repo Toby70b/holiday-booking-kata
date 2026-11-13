@@ -1,0 +1,7 @@
+ALTER TABLE bookings ADD COLUMN booking_type VARCHAR(10) NOT NULL DEFAULT 'HOTEL';
+ALTER TABLE bookings ALTER COLUMN hotel_id DROP NOT NULL;
+ALTER TABLE bookings ADD COLUMN pickup_depot VARCHAR(10);
+ALTER TABLE bookings ADD COLUMN dropoff_depot VARCHAR(10);
+ALTER TABLE bookings ADD COLUMN vehicle_group VARCHAR(20);
+ALTER TABLE bookings ADD COLUMN driver_age INTEGER;
+ALTER TABLE bookings ADD COLUMN parent_booking_id BIGINT;

@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: holidays-booking
+  datasource:
+    url: jdbc:postgresql://localhost:5432/holidays
+    username: holidays
+    password: holidays
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Europe/London
+  flyway:
+    enabled: true
+  http:
+    client:
+      factory: simple
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  cloud:
+    aws:
+      region:
+        static: eu-west-2
+      credentials:
+        access-key: test
+        secret-key: test
+      sqs:
+        endpoint: http://localhost:4566
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+suppliers:
+  roomvista:
+    base-url: http://localhost:8089/roomvista/v2
+    api-key: rv-local-dev-key
+    timeout-seconds: 10
+  staylink:
+    base-url: http://localhost:8089/staylink/api/v1
+    partner-id: HARBOURHILL
+    queue-name: staylink-booking-updates
+  driveaway:
+    base-url: http://localhost:8089/driveaway/api
+    account-number: HH-UK-0091
+
+holidays:
+  cancellation:
+    full-refund-days: 14
+    partial-refund-days: 3
+    partial-refund-percent: 50
+  loyalty:
+    max-redemption-percent: 50
+  booking:
+    max-nights: 28
+
+logging:
+  level:
+    com.harbourhill: INFO

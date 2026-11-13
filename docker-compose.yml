@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hh-postgres
+    environment:
+      POSTGRES_DB: holidays
+      POSTGRES_USER: holidays
+      POSTGRES_PASSWORD: holidays
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U holidays -d holidays"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  wiremock:
+    image: wiremock/wiremock:3.13.1
+    container_name: hh-suppliers
+    command: ["--port", "8080", "--verbose"]
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./wiremock:/home/wiremock
+
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: hh-localstack
+    environment:
+      SERVICES: sqs
+      AWS_DEFAULT_REGION: eu-west-2
+    ports:
+      - "4566:4566"
+    volumes:
+      - ./docker/localstack/init-sqs.sh:/etc/localstack/init/ready.d/init-sqs.sh
+    healthcheck:
+      test: ["CMD-SHELL", "awslocal sqs get-queue-url --queue-name staylink-booking-updates"]
+      interval: 5s
+      timeout: 5s
+      retries: 30

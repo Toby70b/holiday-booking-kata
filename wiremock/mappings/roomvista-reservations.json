@@ -1,0 +1,78 @@
+{
+  "mappings": [
+    {
+      "name": "Roomvista - create reservation (confirmed)",
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "url": "/roomvista/v2/reservations",
+        "headers": {
+          "X-Api-Key": { "matches": ".+" }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "result": "CONFIRMED",
+          "confirmationNumber": "RV{{randomValue length=7 type='NUMERIC'}}",
+          "hotelCode": "{{jsonPath request.body '$.hotelCode'}}"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "Roomvista - no availability at Grand Palace",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "url": "/roomvista/v2/reservations",
+        "bodyPatterns": [
+          { "matchesJsonPath": "$[?(@.hotelCode == 'RV1099')]" }
+        ]
+      },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "errorCode": "NO_AVAILABILITY",
+          "message": "No rooms available for the requested arrival"
+        }
+      }
+    },
+    {
+      "name": "Roomvista - small property, on request",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "url": "/roomvista/v2/reservations",
+        "bodyPatterns": [
+          { "matchesJsonPath": "$[?(@.hotelCode == 'RV1050')]" }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "result": "ON_REQUEST",
+          "confirmationNumber": "RVOR{{randomValue length=6 type='NUMERIC'}}",
+          "hotelCode": "RV1050",
+          "message": "Awaiting confirmation from property"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "Roomvista - cancel reservation",
+      "request": {
+        "method": "DELETE",
+        "urlPathPattern": "/roomvista/v2/reservations/[A-Z0-9]+"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "result": "CANCELLED" }
+      }
+    }
+  ]
+}

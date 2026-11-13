@@ -1,0 +1,36 @@
+{
+  "mappings": [
+    {
+      "name": "StayLink - booking request accepted",
+      "request": {
+        "method": "POST",
+        "url": "/staylink/api/v1/booking-requests",
+        "bodyPatterns": [
+          { "matchesJsonPath": "$.clientReference" },
+          { "matchesJsonPath": "$.hotelCode" }
+        ]
+      },
+      "response": {
+        "status": 202,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "requestId": "{{randomValue type='UUID'}}",
+          "state": "RECEIVED"
+        },
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "StayLink - cancellation request accepted",
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "/staylink/api/v1/bookings/[^/]+/cancellation-requests"
+      },
+      "response": {
+        "status": 202,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "state": "RECEIVED" }
+      }
+    }
+  ]
+}
