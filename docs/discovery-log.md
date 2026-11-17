@@ -212,3 +212,137 @@ My drafts, the evidence behind them, and how they changed.
   reservations existing at StayLink for a while doesn't mean the customer is charged twice. Questions for Sophie:
   does StayLink charge us for a reservation we cancel within minutes or hours, and do their cancellation terms
   depend on how close the stay is?
+
+---
+
+## 2026-11-17: Martin (Finance Manager)
+
+### My notes (summarised)
+- Finance don't see a date change: they see a cancellation (refund event) then a new sale.
+- Daily refund report; Finance pay refunds by hand and mark them paid. (Is the report automated? Check the code.)
+- Customer cancellation terms (hotels), calendar days to check-in: 14+ full; 3–13 half (rounding? check); under 3
+  nothing. NRF: never refunded but can still be cancelled (ask Sophie what NRF is commercially).
+- Refunds are on the cash paid only. Points cover at most half the price after any promo code.
+- Car hire: free cancellation up to 48 hours (2 calendar days) before pick-up; DriveAway's terms passed on.
+- Supplier cancels on us: always a full refund.
+- On cancellation: earned points removed; spent points returned in full (disputed); promo code stays used
+  (Priya's rule).
+- "Cancellable": Martin = they'd get money back; Donna = Care can still cancel.
+- Date changes create goodwill refunds requested by email, not on the report, weakly linked to the booking.
+- Takings count a change's new sale as new money and its refund separately, so the figures look worse than they are.
+- Double refunds: contained by a manual check (an hour a day); a missed one is money lost.
+- Martin's position on changes: £20 fee, max two changes, only allowed 14+ days before the original check-in.
+  Fallback if Donna's 3 days wins: no refund of a lower price unless changed 14+ days before the original
+  check-in. Has heard Ellie wants the fee waived for members and Priya wants no fee.
+- Roomvista's own deadline: free before it (usually 7 days, some properties 3), full cost charged after. Our
+  terms and theirs don't line up: sometimes we gain, sometimes we lose. A late cancel-and-rebook can mean paying
+  Roomvista twice. Unknown whether an amendment counts as a cancellation (ask Sophie).
+
+### Discussed
+- Corrections:
+  - The points disagreement is Martin vs **Ellie**, not Sophie.
+  - Ellie wants the **change** fee waived for members, not cancellation fees.
+  - Martin's rule allows changes only 14+ days **before** the original check-in, i.e. none inside 14 days.
+  - Goodwill refunds: the problem is tracing them back to the booking (audit), not paying them.
+  - Roomvista: it's **us** cancelling late with Roomvista; they cancel and charge the full stay.
+- Missed:
+  - Returned points are a **liability**: they cost Finance even though they're not on the refund report.
+  - The change fee is never refunded, even if the customer later cancels.
+- Suggestion: split notes into (a) today's rules, (b) problems with today, (c) **positions** on the new feature,
+  which are contested and need a decision, not implementing as given.
+- Language: Martin's unit is the **transaction** (sale, refund event). How would a date change look in his terms
+  if it were one thing rather than two?
+
+### Revision: notes reorganised
+- Reorganised into today's rules / problems with today / positions on the new feature. Moved the points
+  disagreement into problems; added Martin's "never refunded" to the fee position; noted Ellie's reasons as
+  unclear (ask her).
+- Still to tidy: duplicated block in today's rules; takings listed twice; the 14-day wording ("before", not
+  "outside"); goodwill = hard to trace, not hard to pay; Roomvista charge is for *our* late cancellation; add the
+  points liability.
+- Suggested a fourth pile: **words** (e.g. "cancellable"), since that's a language difference, not a rule.
+
+### Glossary: "cancellable" (first entry)
+- Martin: cancelling would refund at least some of the customer's money or points.
+- Donna: Customer Care can still cancel the booking.
+- Discussed: Martin's own words were "any money at all"; including points is my reading of his liability point,
+  so confirm. Donna's definition so far is second-hand (from Martin); ask her. Others (Gareth, Sophie, Priya)
+  may have their own meaning. Suggested recording the source for each definition.
+- Donna (asked directly): the customer can still cancel it, true right up until the stay starts (car: until
+  pick-up). Whether money comes back is a separate question. Care press the button, but it's the customer's
+  decision; customers can also cancel on the website.
+
+---
+
+## 2026-11-17: Sophie (Partnerships Manager)
+
+### My notes (summarised)
+- Partnerships: two people; negotiate contracts, rates and cancellation terms with partners.
+- Today's rules:
+  - Customer-facing terms are set by Product and Claire, not Sophie; she has raised the mismatch.
+  - Roomvista: all flex. Free cancellation up to the deadline (7 days before arrival, 3 for some properties),
+    full stay charged after. Amendments (new arrival date / number of nights): free before the deadline; after
+    it, charged only for nights dropped.
+  - StayLink: FLEX (free up to 7 days before arrival, full charge after) and NRF (cheaper, charged in full,
+    non-refundable, can't be changed). No amendments, contractually or technically.
+  - DriveAway: our terms copy theirs. They can amend a rental (dates or "station", our "depot").
+- Problems with today:
+  - No reporting: can't tell StayLink's cancellations from the customer's, so can't hold them to contract. The
+    reason is on StayLink's message, so the data should be obtainable.
+  - StayLink messages unreliable (as Gareth said).
+  - Roomvista amendment clause unused.
+  - DriveAway: thin margins, no promo codes allowed; unclear whether that's enforced; Sophie needs visibility.
+  - Doesn't like points being spent on car hire.
+  - Mostly wants better reporting on partners; later.
+
+### Discussed
+- NRF is charged in full **when StayLink confirm it**, not when we send the request. Matters while it's pending.
+- Roomvista amendment clause: Sophie did say "clauses we're paying for and not using" (my earlier correction was
+  wrong). The cost she described is that not using it makes us pay for cancel-and-rebook. Whether the clause
+  itself has a price (a fee, or traded off in the rates) is unclear; ask her if it matters.
+- Missed: car hire doesn't earn points (agreed with Ellie). Both car hire rules can be checked against the
+  code/tests yourself.
+- Points on car hire: Sophie's reason is **margin**, not liability (Martin's word). Watch whose vocabulary you
+  write in.
+- StayLink's reason is on the message, but does our system *keep* it? Check before assuming the report is easy.
+- Missed, and directly relevant to the feature: date changes count as cancellations, which weakens Sophie in
+  partner reviews; she wants the number of StayLink date changes for the April renewal.
+- Her positions on the feature (third pile): NRF can't be changed (contractual hard line); wants change numbers.
+- Words pile: partner/provider, rate plan, flex, NRF/"saver", station/depot.
+
+---
+
+## 2026-11-17: Ellie (Loyalty & CRM Manager)
+
+### My notes (summarised)
+- Two people; Harbour Rewards (launched 2023); CRM: welcome emails, monthly statements, campaigns with Priya.
+- Today's rules: join with email, separate from an account (not every customer is a member; may be hard to track);
+  earn 1 point per £1 actually paid on hotels (not car hire); burn 100 points = £1; balance and statement.
+- Handles member queries from Care ("where are my points?", "why's my balance gone down?").
+- Why spent points come back in full: a launch promise (trust); losing points is a double penalty, points feel
+  different from money; data suggests Martin's gaming fear is unjustified; may change her mind if shown data.
+- Problems: defending the scheme to Martin and Priya; a date change is four entries and the last appears only on
+  confirmation; manual confirmation by Res Ops awards no points (frequent complaint).
+- Positions on the feature: spent points stay spent; earned points worked out once after the change; car hire
+  earns nothing; no fee for members.
+- Also: tiers (wishlist); points should be pending until after the stay (gap).
+
+### Discussed
+- **15% correction:** Ellie said the average booking that *uses* points covers about 15% of the **price** with
+  them; not that 15% of bookings use points. What she admits not knowing is whether points-heavy bookings are
+  cancelled more often.
+- The four entries are on the member's **points statement**, not the booking. Also the agent has to *remember*
+  to re-spend the points on the new booking.
+- Earned points after a change: recalculated on the total paid, so they go up if she pays more, down if she gets
+  money back.
+- "Pending until after the stay" is a gap in **today's** scheme (pile b), not a position on the date change.
+  Tiers are a wishlist, unrelated to the feature.
+- Priya: Ellie's remark was half a joke; record it as "Ellie feels she defends the scheme to Priya", and hear
+  Priya's side.
+- Cross-interview links: manual confirmation without points = Gareth's stuck-StayLink spreadsheet. The
+  Martin/Ellie points dispute could be settled with data neither has looked at.
+- Next: Priya (promo codes, website cancel button, "trip"), then a first [COACH] draft of the date change.
+- Pending-points gap, my wording: "points are awarded before the stay is complete, allowing a customer to cancel
+  and receive points, costing the business." Discussed: cancelling *takes back* earned points; the risk is
+  points **spent elsewhere before** the cancellation, which can't be taken back as points. What happens to the
+  balance then (negative? clawed back?) is unknown: check the code, and ask Ellie what should happen.
