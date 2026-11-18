@@ -346,3 +346,56 @@ My drafts, the evidence behind them, and how they changed.
   and receive points, costing the business." Discussed: cancelling *takes back* earned points; the risk is
   points **spent elsewhere before** the cancellation, which can't be taken back as points. What happens to the
   balance then (negative? clawed back?) is unknown: check the code, and ask Ellie what should happen.
+
+---
+
+## 2026-11-18: Priya (Head of Product & Ecommerce)
+
+### My notes (summarised)
+- Three people; owns the website journey, conversion (fewer steps), campaigns with promo codes ("voucher codes"
+  in marketing emails; Product create them and set the rules: discount, minimum spend, uses), customer-facing
+  terms (signed off with Claire), "My bookings", checkout.
+- Every call to Care is a failure of the website; customers should be able to change dates themselves.
+- Problem: hotel + car in one checkout is a "trip" to the customer; the old 2022 car hire page is still live, so
+  there are two ways to book a car.
+- Positions on the feature:
+  - "Change dates" on My bookings; before committing, show the new price, the difference, that the promo code
+    still applies, anything else that changes.
+  - Promo codes: percentage re-applied to the new price even if the campaign has ended; fixed amount kept;
+    minimum spend not re-checked. Disagrees with Martin (keep the original discount in pounds).
+  - No fee: customers would call for a free change instead. Needs interrogating.
+  - Don't cancel before the new dates are confirmed.
+  - Prompt the customer about changing the car too.
+  - Fine for Care to get it first, then the website.
+
+### Discussed
+- It's the **change** fee, not a cancellation fee. Her argument assumes a phone change is free; would Martin's
+  fee apply to Care-made changes too? Ask.
+- Today's rules are in there; move them: what a promo code consists of; customer terms set by Product with Claire.
+- Missed requirement: "build it so the website can use it too, without starting again". One capability, two
+  ways in (Care now, website later).
+- The "show before commit" preview implies a change can be **priced before it's made**.
+- Agreements across interviews: Priya and Gareth both want the original kept until the new dates are confirmed
+  (Donna's team cancel first only because of the system). Priya and Gareth both accept *asking* about the car;
+  only moving it automatically is contested.
+- Spanish hotels: customer sees "we're confirming your new dates; your current booking is safe", then an email
+  either way.
+- Words pile: trip, promo vs voucher code, "My bookings". Ask Priya what "booking" means to her.
+- Summarise in your own words rather than quotes; it forces interpretation, which is where gaps show.
+- My response: I had the rollout order (Care first, then customers). Discussed: that's the *order*; "without
+  starting again" is a separate constraint on *how* it's built (one capability, reused).
+- My response: technically we don't have to cancel first; Donna's concern is the customer being charged twice.
+  Discussed: also the promo code and points being stuck on the old booking. Keeping the original until
+  confirmed means the system needs somewhere for the money, code and points to wait ("no in progress" today).
+- Priya on StayLink: the customer has **one booking**; charging twice, cancelling first, or losing the code or
+  points are all unacceptable. "Your current booking is safe until then"; pay or receive only the difference;
+  code and points stay on the booking. Two reservations at StayLink for a while is fine, as long as the customer
+  doesn't see it or pay for it.
+- My core tenet: a date change must have minimal impact on the customer: no risk of losing their current dates,
+  no double charge. Keep Leah involved in customer-facing wording. Follow up with Martin (when money goes back)
+  and Ellie (points).
+- Discussed: the tenet is Priya's and mine so far, and it conflicts with contested positions: Martin's fee and
+  "no refund of the difference inside 14 days" both leave the customer worse off. Treat it as a principle that
+  needs sign-off, not a given. Martin and Ellie have given positions already; the follow-up is reconciling them.
+- All six stakeholders now interviewed. Next: consolidate requirements and open decisions, then a first [COACH]
+  draft.
