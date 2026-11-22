@@ -463,5 +463,31 @@ My drafts, the evidence behind them, and how they changed.
   doesn't change); the £20 fee (provisional for the pilot). Priya's "lower rate" case moves money: refuse it in
   the MVP, or decide it.
 - Next: answer Priya ("for now, Roomvista; StayLink needs its own decision"), then Martin, then the MVP
-  conversation with Donna and Gareth. Next: consolidate requirements and open decisions, then a first [COACH]
+  conversation with Donna and Gareth.
+
+### Rates, continued
+- Priya: website promise "You'll always see exactly what you'll pay before you confirm"; the customer keeps one
+  booking and one reference even for StayLink; the lower-rate idea can wait if rare.
+- Sophie: on a Roomvista amendment the original rate applies even if the rate has gone **down**; reductions aren't
+  passed on. Giving the customer the lower rate would cost HH the difference.
+- Martin: pick one rule. Booked price (HH absorbs rises, keeps falls) or current rate (cheaper-change rules apply).
+  Rejects "best of both". With Roomvista our cost doesn't change, so there's no saving to pass on.
+- Priya on rate drops: agents tell the customer honestly; **don't block** amendments; long term she wants the
+  lower price offered and will take it to Claire.
+
+### My summary
+- MVP guard: allow if the price hasn't changed.
+- If cancel-and-rebook would be a better deal, Care tell the customer; discuss with Donna how agents get that
+  information.
+- Guard against amending when the supplier would charge.
+- The £20 fee still to agree, and how it would be paid.
+
+### Discussed
+- With the booked-price rule, a same-length Roomvista move is always the same price, so "price unchanged" always
+  holds. The real MVP question is the rate **drop**: flag it to the agent (not refuse: Priya says don't block).
+  Show the hint only when cancelling would actually be cheaper (14+ days before check-in).
+- Booked price looks close to agreed (Priya wants it; Martin accepts it as "one rule"). Confirm with both.
+- Supplier charge guard: Roomvista only charge amendments that shorten the stay, so same-length never triggers it.
+  StayLink is out of the MVP. No such guard needed yet.
+- Fee: needs a provisional decision; check how payment is handled in the code before designing how it's taken. Next: consolidate requirements and open decisions, then a first [COACH]
   draft.
