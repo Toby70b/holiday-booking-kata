@@ -397,5 +397,71 @@ My drafts, the evidence behind them, and how they changed.
 - Discussed: the tenet is Priya's and mine so far, and it conflicts with contested positions: Martin's fee and
   "no refund of the difference inside 14 days" both leave the customer worse off. Treat it as a principle that
   needs sign-off, not a given. Martin and Ellie have given positions already; the follow-up is reconciling them.
-- All six stakeholders now interviewed. Next: consolidate requirements and open decisions, then a first [COACH]
+- All six stakeholders now interviewed.
+
+---
+
+## 2026-11-22: Follow-ups on promo codes and points
+
+### What I heard
+- Priya: promo code validity is about the **booking date** (made between start and end, inclusive); travel dates
+  don't matter. Moving the stay doesn't make a code invalid.
+- Ellie, dearer change: **offer** to spend more points on the difference (never automatic), within the 50% cap
+  of the new price after any promo code. Those points are **held** (set aside, not spendable) until the change is
+  confirmed, then taken, or put back if it fails.
+- Ellie, cheaper change: don't break the cap; return just the points over 50% of the new price. Remaining
+  difference is cash. Nothing moves until the change is confirmed. How returned points look: parked.
+- Martin: cash first; points only as far as the cap forces (returned points are an open-ended liability). Agrees
+  the cap comes first. Cash refunds from a change go through the refund report as one line labelled as a date
+  change. Ellie agrees: "cap first, then cash".
+- Martin's late-change rule (only if Donna's 3-day window wins): cheaper change less than 14 days before the
+  original check-in returns nothing, cash or points. Clashes with Ellie's cap if points kept exceed half the new
+  price.
+- Glossary: **pending** (Ellie) = earned points not spendable until after check-out (not built). **Held** =
+  points the member has agreed to spend on a change, not spendable until confirmed. "Pending" also means a
+  StayLink booking awaiting an answer (Gareth).
+
+### My summary
+- Dearer: prompt to spend points (cap respected); those points are held.
+- Cheaper: return points over the cap first, then cash; Ellie and Martin agree.
+- Earned points on extra cash paid: earned as normal, and pending.
+
+### Discussed
+- Held points: add the failure path (put back if the change fails); the offer is never automatic.
+- Cheaper changes: the "cap first, then cash" agreement holds only where a difference is refunded at all;
+  Martin's late-change rule is still contested and Ellie hasn't heard it.
+- Earned points: Ellie's rule is recalculation on the total paid after the change, so they also go **down** if
+  money comes back; earned when the change is confirmed.
+- "These points will be pending": pending isn't built today; earned points are spendable straight away. Making
+  them pending is the parked gap. Keep it out of the date change unless deliberately brought in.
+- The loophole is mainly about shortening a stay, not moving it; options to put to Martin, Donna and Priya
+  together. Martin's discount view so far is second-hand (via Priya): confirm with him.
+
+---
+
+## 2026-11-22: Pricing a moved stay, and the MVP
+
+### What I heard
+- Martin: one contracted nightly rate per hotel (no seasonal pricing); price = rate x nights, locked at booking.
+  Rates change when Partnerships renegotiate. He'd price a change at the **current** rate.
+- Sophie: Roomvista rates mostly change each January (up 3–5%); 10–15 of ~200 properties change mid-year. On an
+  amendment, Roomvista keep the **originally booked rate** for the same number of nights or fewer; extra nights
+  at the current rate. Roomvista amendment charges after their deadline apply only when the stay gets shorter.
+- Priya: keep the booked rate ("your price doesn't change"), or the lower current rate if it's dropped (expects
+  Martin to object). Extra nights at today's rate. Asked whether this works for the Spanish hotels.
+
+### My thinking
+- MVP: Care can move a confirmed Roomvista booking to other dates with the **same number of nights**. With the
+  booked rate and no fee, no money moves, so no points or refund rules are needed yet.
+- StayLink: a change is a new reservation at StayLink's current rate, so what StayLink charge us may change, but
+  what we charge the customer could stay the same if HH absorbs the difference. A business decision, deferred
+  until StayLink changes are in scope.
+
+### Discussed
+- A "price unchanged" guard (compare the new price with what was paid) is simpler than tracking rate changes.
+- Decisions the MVP still needs: booked vs current rate (Priya, then Martin, who should hear that Roomvista's cost
+  doesn't change); the £20 fee (provisional for the pilot). Priya's "lower rate" case moves money: refuse it in
+  the MVP, or decide it.
+- Next: answer Priya ("for now, Roomvista; StayLink needs its own decision"), then Martin, then the MVP
+  conversation with Donna and Gareth. Next: consolidate requirements and open decisions, then a first [COACH]
   draft.
