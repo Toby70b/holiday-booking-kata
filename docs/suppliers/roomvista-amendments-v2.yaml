@@ -1,0 +1,328 @@
+openapi: 3.0.3
+info:
+  title: Roomvista Partner API - Reservation amendments
+  version: "2.4"
+  description: |
+    Extract from the Roomvista Partner API v2 covering reservation amendments.
+    Supplied to Harbour & Hill Holidays by Roomvista Partner Integrations.
+
+    An amendment changes the arrival date and/or number of nights of an existing reservation.
+    The reservation keeps its confirmation number. Hotel, room type, number of guests and lead
+    name cannot be amended; cancel and rebook instead.
+
+    Rates: nights up to the originally booked number are charged at the originally booked
+    nightly rate. Any additional nights are charged at the property's current rate.
+
+    Charges: amendments made before the reservation's cancellation deadline are free. After the
+    deadline, an amendment that reduces the number of nights is charged for the nights removed.
+    Amendments that keep or increase the number of nights are never charged.
+
+    Most amendments are confirmed immediately. Some properties confirm amendments manually, in which
+    case the amendment is returned as AMENDMENT_ON_REQUEST. While an amendment is on request the
+    reservation remains valid on its original dates. Roomvista does not send notifications; use
+    GET /reservations/{confirmationNumber} or the Partner Extranet to check progress. Properties
+    normally respond within 48 hours.
+
+    Roomvista notifies the property of all amendments. Partners do not need to contact the hotel.
+
+    Dates use the format dd/MM/yyyy. Money is returned as decimal strings in GBP.
+servers:
+  - url: https://api.roomvista.co.uk/roomvista/v2
+security:
+  - ApiKey: []
+
+paths:
+  /reservations/{confirmationNumber}:
+    parameters:
+      - $ref: '#/components/parameters/ConfirmationNumber'
+
+    get:
+      summary: Get a reservation, including any amendment in progress
+      operationId: getReservation
+      responses:
+        '200':
+          description: The reservation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+              example:
+                confirmationNumber: RV4821937
+                clientRef: HH-20261104-0042
+                hotelCode: RV1007
+                status: CONFIRMED
+                arrival: 12/03/2027
+                nights: 4
+                nightlyRate: "112.00"
+                cancellationDeadline: 05/03/2027
+                pendingAmendment:
+                  amendmentId: AM-77120
+                  arrival: 19/03/2027
+                  nights: 4
+                  status: ON_REQUEST
+                  requestedAt: "2027-01-14T10:22:31Z"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Amend a reservation's arrival date and/or number of nights
+      operationId: amendReservation
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: |
+            Optional. A unique value per amendment request. Repeating a request with the same key
+            within 24 hours returns the original response and does not create a second amendment.
+          schema:
+            type: string
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmendmentRequest'
+            example:
+              arrival: 19/03/2027
+              nights: 4
+      responses:
+        '200':
+          description: |
+            The amendment was accepted. `result` is AMENDED (applied immediately) or
+            AMENDMENT_ON_REQUEST (awaiting the property; the reservation stays on its original dates).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmendmentResponse'
+              examples:
+                amended:
+                  value:
+                    result: AMENDED
+                    amendmentId: AM-77119
+                    confirmationNumber: RV4821937
+                    arrival: 19/03/2027
+                    nights: 4
+                    nightlyRate: "112.00"
+                    additionalNightRate: null
+                    totalCost: "448.00"
+                    amendmentCharge:
+                      amount: "0.00"
+                      currency: GBP
+                    cancellationDeadline: 12/03/2027
+                onRequest:
+                  value:
+                    result: AMENDMENT_ON_REQUEST
+                    amendmentId: AM-77120
+                    confirmationNumber: RV4821937
+                    arrival: 12/03/2027
+                    nights: 4
+                    requestedArrival: 19/03/2027
+                    requestedNights: 4
+                    message: Awaiting confirmation from property
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            NO_AVAILABILITY: no rooms for the requested dates. AMENDMENT_IN_PROGRESS: an earlier
+            amendment is still on request. The reservation is unchanged in both cases.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noAvailability:
+                  value:
+                    errorCode: NO_AVAILABILITY
+                    message: No rooms available for the requested arrival
+                inProgress:
+                  value:
+                    errorCode: AMENDMENT_IN_PROGRESS
+                    message: An amendment for this reservation is awaiting the property
+        '410':
+          description: The reservation has been cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                errorCode: RESERVATION_CANCELLED
+                message: Reservation RV4821937 was cancelled on 02/02/2027
+        '422':
+          description: |
+            The amendment is not allowed. The reservation is unchanged.
+            RESERVATION_NOT_CONFIRMED: the original reservation is still on request.
+            STAY_STARTED: the arrival date has passed.
+            INVALID_DATES: arrival in the past, or nights outside 1 to 28.
+            NOTHING_TO_AMEND: the requested dates are the same as the current ones.
+            FIELD_NOT_AMENDABLE: the request included fields other than arrival and nights.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                errorCode: RESERVATION_NOT_CONFIRMED
+                message: Reservation RVOR482193 is awaiting confirmation from the property
+
+    delete:
+      summary: Cancel a reservation
+      operationId: cancelReservation
+      description: Unchanged from v2.0. Included for reference.
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              example:
+                result: CANCELLED
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+
+  parameters:
+    ConfirmationNumber:
+      name: confirmationNumber
+      in: path
+      required: true
+      description: The reservation's confirmation number (RV… when confirmed, RVOR… while on request)
+      schema:
+        type: string
+        pattern: '^RV(OR)?[0-9]+$'
+
+  responses:
+    NotFound:
+      description: No reservation with this confirmation number for your account
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: NOT_FOUND
+            message: Reservation not found
+
+  schemas:
+    AmendmentRequest:
+      type: object
+      required: [arrival, nights]
+      additionalProperties: false
+      properties:
+        arrival:
+          type: string
+          description: New arrival date, dd/MM/yyyy
+          example: 19/03/2027
+        nights:
+          type: integer
+          minimum: 1
+          maximum: 28
+
+    AmendmentResponse:
+      type: object
+      required: [result, amendmentId, confirmationNumber, arrival, nights]
+      properties:
+        result:
+          type: string
+          enum: [AMENDED, AMENDMENT_ON_REQUEST]
+        amendmentId:
+          type: string
+        confirmationNumber:
+          type: string
+          description: Unchanged by an amendment
+        arrival:
+          type: string
+          description: The reservation's arrival date now in force (the original date while on request)
+        nights:
+          type: integer
+          description: The number of nights now in force
+        requestedArrival:
+          type: string
+          description: Only when AMENDMENT_ON_REQUEST
+        requestedNights:
+          type: integer
+          description: Only when AMENDMENT_ON_REQUEST
+        nightlyRate:
+          type: string
+          description: The originally booked nightly rate
+        additionalNightRate:
+          type: string
+          nullable: true
+          description: Current rate charged for nights beyond the originally booked number
+        totalCost:
+          type: string
+        amendmentCharge:
+          $ref: '#/components/schemas/Money'
+        cancellationDeadline:
+          type: string
+          description: Recalculated from the new arrival date
+        message:
+          type: string
+
+    Reservation:
+      type: object
+      properties:
+        confirmationNumber:
+          type: string
+        clientRef:
+          type: string
+        hotelCode:
+          type: string
+        status:
+          type: string
+          enum: [CONFIRMED, ON_REQUEST, CANCELLED]
+        arrival:
+          type: string
+        nights:
+          type: integer
+        nightlyRate:
+          type: string
+        cancellationDeadline:
+          type: string
+        pendingAmendment:
+          type: object
+          nullable: true
+          description: |
+            Only for amendments that went ON_REQUEST. Present while the property is deciding, and for
+            7 days after the property accepts or declines. Amendments returned as AMENDED straight away
+            never appear here. After the 7 days, the outcome is only visible from the reservation's
+            current arrival and nights.
+          properties:
+            amendmentId:
+              type: string
+            arrival:
+              type: string
+            nights:
+              type: integer
+            status:
+              type: string
+              enum: [ON_REQUEST, ACCEPTED, DECLINED]
+            requestedAt:
+              type: string
+              format: date-time
+            decidedAt:
+              type: string
+              format: date-time
+              nullable: true
+
+    Money:
+      type: object
+      properties:
+        amount:
+          type: string
+          example: "0.00"
+        currency:
+          type: string
+          enum: [GBP]
+
+    Error:
+      type: object
+      required: [errorCode, message]
+      properties:
+        errorCode:
+          type: string
+        message:
+          type: string

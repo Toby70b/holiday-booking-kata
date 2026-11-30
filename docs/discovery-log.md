@@ -489,5 +489,106 @@ My drafts, the evidence behind them, and how they changed.
 - Booked price looks close to agreed (Priya wants it; Martin accepts it as "one rule"). Confirm with both.
 - Supplier charge guard: Roomvista only charge amendments that shorten the stay, so same-length never triggers it.
   StayLink is out of the MVP. No such guard needed yet.
-- Fee: needs a provisional decision; check how payment is handled in the code before designing how it's taken. Next: consolidate requirements and open decisions, then a first [COACH]
+- Fee: needs a provisional decision; check how payment is handled in the code before designing how it's taken.
+
+---
+
+## 2026-11-30: Roomvista amendment API (docs/suppliers/roomvista-amendments-v2.yaml)
+
+### My notes
+- Optional idempotency key (24 hours): could stop repeated requests creating multiple amendments; we could also
+  prevent that our side. Need to work out how to generate it effectively.
+- Confirmation number is mandatory; Roomvista seem to use two (RVOR… when a reservation comes back on request).
+- Request body: arrival (dd/MM/yyyy) and nights.
+- Amendments have an id worth capturing, though their API doesn't seem to use it.
+- Two outcomes: AMENDED (immediate) or AMENDMENT_ON_REQUEST (awaiting the property; could take time). Ask Gareth
+  how to handle this in the MVP and in v1.
+- Errors: 404 not found; 409 no availability, or an amendment already on request (only one at a time?); 410
+  cancelled; 422 not allowed or invalid, e.g. reservation not confirmed yet.
+- Charges are summarised in the response, which keeps the MVP simple.
+
+### Discussed
+- Idempotency: its main value is safe **retries**. If our call times out, did the amendment happen? One key per
+  change request, reused on every retry, answers that. Also: GET the reservation to check.
+- RVOR… is the provisional number while a reservation is on request; it changes when the hotel confirms.
+  Amendments need a confirmed reservation (422 RESERVATION_NOT_CONFIRMED), so the MVP only meets RV… numbers.
+  Still guard "confirmed only" on our side, before calling.
+- The amendment id is used: GET /reservations/{confirmationNumber} returns `pendingAmendment.amendmentId` with
+  its status (ON_REQUEST / ACCEPTED / DECLINED). That's how an on-request amendment is matched and followed up.
+- On request: the reservation **stays on its original dates** while waiting (the customer can't lose the holiday);
+  no notifications from Roomvista; poll GET or use the extranet; ~48 hours.
+- 409 AMENDMENT_IN_PROGRESS: yes, one amendment awaiting the property at a time.
+- 422 also: NOTHING_TO_AMEND (same dates), STAY_STARTED, INVALID_DATES (1–28 nights), FIELD_NOT_AMENDABLE.
+- Missed, and answers two expected Gareth questions: the confirmation number **doesn't change** on amendment;
+  Roomvista **notify the hotel** themselves.
+- Also useful: the response returns nightlyRate and totalCost (a check that the booked rate was kept, so the
+  price really didn't change) and a recalculated cancellationDeadline (matters later for HH's own costs).
+- `pendingAmendment` (clarified in the spec): only for amendments that went on request; present while deciding
+  and for 7 days after accept/decline; immediate AMENDED never appear.
+- Max nights: HH's own rule (1–28? confirm with Priya) vs Roomvista's limit (1–28). The effective limit is the
+  stricter of the two; HH must never be looser than a supplier. Ask Sophie for StayLink's limit.
+- Keep our own record of every amendment. Needed by Donna (history, agreed), Gareth (on-request follow-up),
+  Sophie (change counts), Martin (audit; the change limit if agreed).
+
+### Risk to raise (not decide)
+- **Roomvista amends but our record fails to save.** Rare. Roomvista's reservation still shows the true dates,
+  so it's detectable by comparing; only the amendment details expire after 7 days. Impact in the MVP is a wrong
+  history entry, not money. Options: record what was attempted before calling Roomvista; a reconciliation check
+  (Res Ops already do a daily check for StayLink); heavier safeguards only if the impact justifies them.
+  For the business (Donna as owner, Gareth, Martin) to decide.
+
+---
+
+## 2026-11-30: On-request amendments (Sophie, Gareth)
+
+### My notes
+- Sophie: Roomvista never notify us of the decision; Res Ops look it up. (Hope for async messaging in future;
+  alternatively a scheduled check.) SLA: the property has 48 hours; then Roomvista chase and must answer within
+  72 hours of the request; undecided at 72 hours = automatically declined; for an amendment the original dates
+  stay. Same terms for bookings and amendments.
+- Gareth: ~4% of Roomvista bookings go on request, mostly the same small properties; unknown for amendments. Res
+  Ops work through on-request bookings on the ops screen, check the extranet, confirm or fail in our system.
+  Wants amendments on the same list, clearly marked as a date change, showing booking ref, hotel, current dates,
+  requested dates, when requested, when the 72 hours expire. (Find out which API powers that screen.) Ideally
+  the system checks Roomvista and only shows Res Ops what's still on request. The booking shows the old dates
+  until Roomvista confirm. Res Ops don't tell the customer: Care or an automatic email; declines must be obvious
+  to Care.
+
+### Discussed
+- Twice a day (~10:00 and 15:00), not "a few days a day". "Nearly all at about thirty small properties".
+- Async notifications from Roomvista: not ours to build; a commercial ask for Sophie. A scheduled check is the
+  part in our control. Don't assume messaging is needed.
+- Gareth's red line covers **everywhere**: Care, the customer, any screen or email.
+- Declined: Care need to see it so someone can ring the customer about other dates.
+- The ops screen's API is in the code (look at the ops endpoints).
+- Big question for the MVP: an amendment can't be known to go on request until Roomvista answer, so the MVP
+  can't simply refuse it up front. It needs at least a minimal on-request path (keep the old dates, put it in
+  front of Res Ops, show declines to Care). How minimal can that be?
+- Gareth's real need: the list is accurate when Res Ops look, and decisions are picked up without his team
+  having to find them. Checking Roomvista only when the screen loads leaves declines invisible to Care until Res
+  Ops look.
+- My direction: a scheduled job that periodically checks Roomvista for on-request amendments. Raise push
+  notifications with Sophie as a possible future improvement from Roomvista.
+- Open for the design: how often (ask Donna/Gareth how quickly declines must reach Care); what the job does on
+  each outcome; when it stops (Roomvista auto-decline at 72 hours); what happens if Roomvista is unreachable.
+  MVP or later slice: manual resolution on the pending list first, the scheduled check next?
+- Decision (mine, to agree with Gareth): **scheduled check is not in the MVP.** The MVP lists on-request
+  amendments as HH knows them; Res Ops check the extranet. If Res Ops won't agree, the check comes into the MVP.
+- Discussed: the MVP still needs a way for Res Ops to **record the outcome** (accept/decline, like confirm/fail for
+  bookings) and for Care to **see declines**, or the manual route has no end. Agenda item for the MVP meeting.
+- My thinking: Res Ops need an internal tool to record confirm/decline, visible on Care's screens. Res Ops don't
+  work Care's hours, so weekend or out-of-hours coverage may need a task.
+- Discussed: weekends don't break anything (old dates kept; Roomvista's 72-hour SLA and 7-day visibility mean
+  Monday's check still finds the decision). What suffers is **timeliness**: a Friday-afternoon on-request
+  amendment may not reach Care until Monday morning. Question for Donna: is up to ~2.5 days acceptable for those
+  customers? If not, the scheduled check moves into the MVP.
+- Next: look at the ops screen's existing confirm/fail actions before designing the amendment equivalent.
+
+### MVP meeting agenda so far
+- Booked-price rule (Priya, Martin to confirm).
+- £20 fee: provisional decision for the pilot.
+- Gareth: red lines; manual resolution of on-request amendments in the MVP.
+- Donna: acceptable wait for on-request outcomes (weekends); how agents get the "rate dropped" hint; share of
+  calls the MVP would cover; baseline numbers.
+- Risk: Roomvista amends but our record fails to save (how to detect; worth guarding?). Next: consolidate requirements and open decisions, then a first [COACH]
   draft.
