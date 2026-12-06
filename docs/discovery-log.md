@@ -584,7 +584,23 @@ My drafts, the evidence behind them, and how they changed.
   customers? If not, the scheduled check moves into the MVP.
 - Next: look at the ops screen's existing confirm/fail actions before designing the amendment equivalent.
 
-### MVP meeting agenda so far
+---
+
+## 2026-12-06: MVP meeting (Donna, Gareth, Martin)
+
+Agreed **for the pilot only**, reviewed afterwards:
+- Scope: Care move a confirmed Roomvista booking to new dates, same number of nights. Everything else stays on
+  the existing process.
+- No fee; the customer pays the originally booked price (no money moves; promo codes and points unaffected).
+- Changes allowed up to the day before check-in.
+- Red lines: old dates shown everywhere until Roomvista accept (Gareth); nothing sent to Roomvista for an
+  unconfirmed booking (Gareth); cars never move automatically (Gareth); the system refuses anything that would
+  move money (Martin); agents see eligibility straight away (Donna).
+- On-request amendments resolved by hand by Res Ops; Gareth to review the volume after a month.
+- Review data Martin wants: number of changes, how close to check-in, Roomvista late-cancellation invoice line.
+- Martin: record these in the brief as "agreed for the pilot" with the date, not as dependencies.
+
+### MVP meeting agenda (before the meeting)
 - Booked-price rule (Priya, Martin to confirm).
 - £20 fee: provisional decision for the pilot.
 - Gareth: red lines; manual resolution of on-request amendments in the MVP.
