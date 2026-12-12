@@ -1,0 +1,308 @@
+openapi: 3.0.3
+info:
+  title: Harbour & Hill - Booking amendments API (draft)
+  version: 0.1.0-draft
+  description: |
+    Draft of the date-change (amendment) API for the MVP pilot: Customer Care move a confirmed Roomvista booking
+    to new dates with the same number of nights.
+
+    Field names: lower_snake_case for new versioned endpoints (existing endpoints use camelCase).
+
+    Versioning: new endpoints are versioned in the path (/api/v1/...). Existing endpoints stay unversioned under
+    /api/... until they are revisited.
+
+    Errors: new endpoints return RFC 9457 Problem Details (application/problem+json). Validation failures list
+    every failed field in an `errors` extension member so a UI can show them all at once. Existing endpoints keep
+    their current error format.
+
+    Open points (not yet decided):
+    - Requester identity: sent by the caller for now; to come from authentication (e.g. a JWT) later.
+    - Response when the supplier's outcome is unknown (202, or 201 with status REQUESTED).
+    - GET /amendments/{id}, which the Location header points to, is not yet in this draft.
+servers:
+  - url: http://localhost:8080/api/v1
+
+paths:
+  /bookings/{booking_reference}/amendments:
+    parameters:
+      - name: booking_reference
+        in: path
+        required: true
+        description: The booking reference the customer quotes (HH…)
+        schema:
+          type: string
+          example: HH-20261104-0042
+    post:
+      summary: Request an amendment to a booking's dates
+      operationId: createAmendment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: |
+            Unique per amendment request (e.g. a UUID), generated once by the caller and reused on retries.
+            - Same key, same request: the original response is replayed exactly (same status and body), with
+              `Idempotent-Replayed: true`. No second amendment is created.
+            - Same key, different request: 422.
+            - Same key while the first request is still being processed: 409.
+            - Missing key: 400.
+            Keys are kept for at least 24 hours.
+          schema:
+            type: string
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Amendment'
+            example:
+              amended_dates:
+                check_in: "2027-03-19"
+                check_out: "2027-03-22"
+              requested_by:
+                type: AGENT
+                agent:
+                  name: Priti Shah
+                  team: Customer Care
+      responses:
+        '201':
+          description: |
+            Amendment created. Its status gives the outcome: CONFIRMED, ON_REQUEST or DECLINED (with a reason).
+            A repeated request with the same Idempotency-Key replays this response.
+          headers:
+            Location:
+              description: URI of the created amendment.
+              schema:
+                type: string
+                format: uri
+                example: /api/v1/amendments/am_7f3c2a
+            Idempotent-Replayed:
+              description: Present and true when this is a replay of an earlier response for the same key.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amendment'
+        '400':
+          description: |
+            The request is malformed: missing Idempotency-Key, invalid JSON, missing or invalid fields
+            (e.g. check_out not after check_in). Every failed field is listed in `errors`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://api.harbourhill.example/problems/validation
+                title: The request is invalid
+                status: 400
+                detail: 2 fields failed validation.
+                errors:
+                  - pointer: "#/amended_dates/check_out"
+                    code: BEFORE_CHECK_IN
+                    message: Check-out must be after check-in.
+                  - pointer: "#/requested_by/agent/team"
+                    code: REQUIRED
+                    message: Team is required for agents.
+        '404':
+          description: No booking with this reference
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://api.harbourhill.example/problems/booking-not-found
+                title: Booking not found
+                status: 404
+                detail: No booking with reference HH-20261104-9999.
+        '409':
+          description: A request with the same Idempotency-Key is still being processed. Retry shortly.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://api.harbourhill.example/problems/request-in-progress
+                title: Request still in progress
+                status: 409
+                detail: A request with this Idempotency-Key is still being processed.
+        '422':
+          description: |
+            The request is valid but can't be carried out: the booking isn't eligible for this amendment
+            (refused before anything is sent to the supplier), or the Idempotency-Key was reused with a
+            different request. `type` says which.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                notEligible:
+                  value:
+                    type: https://api.harbourhill.example/problems/amendment-not-allowed
+                    title: The booking can't be amended this way
+                    status: 422
+                    detail: The pilot only supports changes that keep the same number of nights.
+                    code: NIGHTS_CHANGED
+                keyReused:
+                  value:
+                    type: https://api.harbourhill.example/problems/idempotency-key-reused
+                    title: Idempotency-Key reused with a different request
+                    status: 422
+                    detail: This Idempotency-Key was already used for a different request.
+
+components:
+  schemas:
+    Amendment:
+      type: object
+      description: |
+        A request to change a booking's dates, and its outcome. One resource for requests and responses:
+        readOnly fields are set by the server, returned in responses and ignored if sent by a client.
+      required: [id, booking_reference, status, original_dates, amended_dates, requested_by, created_at, customer_charge]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        booking_reference:
+          type: string
+          readOnly: true
+          description: Taken from the path.
+          example: HH-20261104-0042
+        status:
+          type: string
+          readOnly: true
+          enum: [REQUESTED, ON_REQUEST, CONFIRMED, DECLINED]
+          description: |
+            REQUESTED: not finished yet. ON_REQUEST: waiting for the hotel to accept or decline.
+            CONFIRMED: the booking now has the requested dates. DECLINED: the supplier or hotel said no.
+        original_dates:
+          allOf:
+            - $ref: '#/components/schemas/StayDates'
+          readOnly: true
+          description: The booking's dates when the amendment was requested (snapshot; set by the server).
+        amended_dates:
+          $ref: '#/components/schemas/StayDates'
+        requested_by:
+          $ref: '#/components/schemas/Requester'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the amendment was requested (set by the server).
+        supplier_reference:
+          type: string
+          readOnly: true
+          nullable: true
+          description: The supplier's reference for this amendment (for Res Ops follow-up). Null if the supplier
+            gave none, e.g. an immediate decline.
+        decline_reason:
+          allOf:
+            - $ref: '#/components/schemas/Reason'
+          readOnly: true
+          nullable: true
+          description: Present when status is DECLINED.
+        customer_charge:
+          allOf:
+            - $ref: '#/components/schemas/Money'
+          readOnly: true
+
+    StayDates:
+      type: object
+      required: [check_in, check_out]
+      properties:
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+          description: Must keep the same number of nights as the booking during the pilot.
+
+    Requester:
+      type: object
+      description: Temporary for the kata; to be derived from the authenticated caller later (then readOnly).
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [AGENT, CUSTOMER]
+        agent:
+          type: object
+          description: Required when type is AGENT
+          required: [name, team]
+          properties:
+            name:
+              type: string
+            team:
+              type: string
+
+    Reason:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: Business-readable reason code; list still to be agreed with Donna and Gareth.
+          example: HOTEL_FULLY_BOOKED
+        note:
+          type: string
+          description: Optional free text. Whether Care see it is still to be decided.
+
+    Money:
+      type: object
+      description: Customer-facing amounts only; supplier costs are not exposed. Breakdown may be added later.
+      required: [amount, currency]
+      properties:
+        amount:
+          type: string
+          description: Decimal string to avoid floating-point errors (format still open; pence is the alternative).
+          example: "0.00"
+        currency:
+          type: string
+          enum: [GBP]
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details, with HH extension members `code` and `errors`.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: Identifies the kind of problem (can link to documentation).
+        title:
+          type: string
+          description: Short summary of the kind of problem.
+        status:
+          type: integer
+          description: The HTTP status code.
+        detail:
+          type: string
+          description: Explanation of this occurrence.
+        instance:
+          type: string
+          format: uri
+          description: Identifies this occurrence (optional).
+        code:
+          type: string
+          description: Extension. Machine-readable reason, e.g. NIGHTS_CHANGED for a 422 refusal. List to be agreed.
+        errors:
+          type: array
+          description: Extension. One entry per failed field, for 400 validation failures.
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      required: [pointer, code, message]
+      properties:
+        pointer:
+          type: string
+          description: JSON Pointer to the field in the request body.
+          example: "#/amended_dates/check_out"
+        code:
+          type: string
+          example: BEFORE_CHECK_IN
+        message:
+          type: string
+          example: Check-out must be after check-in.
