@@ -142,6 +142,14 @@ When I write `[PHASE 5]`, a stakeholder brings the planned new requirement from 
 
 ---
 
+## Project board
+
+This project's tasks are in its own Obsidian vault, `docs/`, not in the vault named in my global instructions. The board is
+`docs/Projects/Holiday Booking Kata.md`, with one file per task in `docs/Projects/Holiday Booking Kata_tasks/`. The file
+format and the rules for changing tasks are the same as in my global instructions.
+
+---
+
 ## Command summary
 
 | Command | Meaning |

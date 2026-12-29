@@ -1,0 +1,30 @@
+---
+pm-task: true
+projectId: "t35lw0udmy8n15v5"
+parentId:
+id: "abje3bt3my8n15v4"
+title: "Refuse amendments that are not allowed"
+type: "task"
+status: "todo"
+priority: "high"
+start: "2026-12-29"
+due: ""
+progress: 0
+assignees: []
+tags: ["amendments", "red-line"]
+subtaskIds: []
+dependencies: ["v4svkr29my8n15v4", "wb8dw0pamy8n15v5"]
+createdAt: "2026-12-29T11:43:44.000Z"
+updatedAt: "2026-12-29T11:43:44.000Z"
+---
+
+The red lines from the MVP meeting. Agents see whether a booking is amendable, and why not, as soon as they open it. The dates are checked once they are known. Needs the endpoint for that check designing.
+
+**Done when:**
+- Nothing is sent to Roomvista for a booking that is not amendable.
+- Anything that would move money is refused.
+- Each refusal gives a reason an agent can act on.
+
+**Needs first:** [[amend-a-roomvista-booking-end-to-end|Amend a Roomvista booking end to end]], [[on-request-roomvista-bookings-are-saved-as-confirmed|On-request Roomvista bookings are saved as confirmed]]
+
+Project: [[Holiday Booking Kata|Holiday Booking Kata]]

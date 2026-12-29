@@ -22,6 +22,10 @@ out/
 .DS_Store
 Thumbs.db
 
+# Obsidian vault settings and Office lock files
+docs/.obsidian/
+~$*
+
 # Local tooling
 .env
 localstack-data/
