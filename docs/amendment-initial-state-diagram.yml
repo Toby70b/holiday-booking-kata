@@ -1,0 +1,13 @@
+---
+title: HH MVP 0.1 Amendment State Diagram
+---
+  stateDiagram
+    [*] --> REQUESTED: On initial persistence
+  REQUESTED --> CONFIRMED: Supplier confirmed amendment request
+  REQUESTED --> DECLINED: Supplier declined amendment request
+  REQUESTED --> ON_REQUEST: Supplier refers amendment request to the hotel
+  ON_REQUEST --> CONFIRMED: Reservation Ops confirm amendment request acceptance from the hotel
+  ON_REQUEST --> DECLINED: Reservation Ops decline amendment request following decline from the hotel or no response from the hotel after 72 hours
+  ON_REQUEST --> DECLINED: Reservation Ops withdraw amendment request on customer request
+    CONFIRMED --> [*]
+    DECLINED --> [*]
