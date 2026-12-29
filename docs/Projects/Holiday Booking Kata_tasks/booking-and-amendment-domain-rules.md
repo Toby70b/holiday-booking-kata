@@ -15,7 +15,7 @@ tags: ["amendments"]
 subtaskIds: []
 dependencies: []
 createdAt: "2026-12-29T11:43:44.000Z"
-updatedAt: "2026-12-29T11:43:44.000Z"
+updatedAt: "2026-12-29T11:56:48.736Z"
 ---
 
 The new `Booking` and `Amendment` in plain Java, written test first. No Spring, database or supplier.

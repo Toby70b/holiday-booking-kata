@@ -3,7 +3,7 @@ pm-task: true
 projectId: "t35lw0udmy8n15v5"
 parentId:
 id: "47sbiirmmy8n15v5"
-title: "Reusable idempotency layer"
+title: "HH-0013 Reusable idempotency layer"
 type: "task"
 status: "todo"
 priority: "low"
@@ -15,7 +15,7 @@ tags: ["technical"]
 subtaskIds: []
 dependencies: []
 createdAt: "2026-12-29T11:43:44.000Z"
-updatedAt: "2026-12-29T11:43:44.000Z"
+updatedAt: "2026-12-29T11:56:38.000Z"
 ---
 
 One mechanism for every endpoint that creates something. Shape and open questions are in [[technical-notes|Technical notes]].

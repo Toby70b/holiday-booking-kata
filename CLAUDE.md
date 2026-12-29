@@ -148,6 +148,10 @@ This project's tasks are in its own Obsidian vault, `docs/`, not in the vault na
 `docs/Projects/Holiday Booking Kata.md`, with one file per task in `docs/Projects/Holiday Booking Kata_tasks/`. The file
 format and the rules for changing tasks are the same as in my global instructions.
 
+Every task and subtask has a code, `HH-0001` upwards, at the start of its title and file name. A new one takes the next
+unused number; numbers are never reused or changed, and they don't show priority. Branches are named after the task, e.g.
+`HH-0002-booking-domain-rules`.
+
 ---
 
 ## Command summary

@@ -10,10 +10,12 @@ customFields: []
 teamMembers: []
 savedViews: []
 createdAt: "2026-12-29T11:43:44.000Z"
-updatedAt: "2026-12-29T11:43:44.000Z"
+updatedAt: "2026-12-29T11:56:48.740Z"
 ---
 
 # 🏨 Holiday Booking Kata
+
+Date-change (amendment) MVP for Harbour & Hill, and the legacy fixes it needs
 
 ## Tasks
 - [ ] [[booking-and-amendment-domain-rules|Booking and Amendment domain rules]]
