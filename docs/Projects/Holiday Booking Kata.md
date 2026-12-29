@@ -10,7 +10,7 @@ customFields: []
 teamMembers: []
 savedViews: []
 createdAt: "2026-12-29T11:43:44.000Z"
-updatedAt: "2026-12-29T11:56:48.740Z"
+updatedAt: "2026-12-29T11:57:49.000Z"
 ---
 
 # 🏨 Holiday Booking Kata
@@ -18,12 +18,12 @@ updatedAt: "2026-12-29T11:56:48.740Z"
 Date-change (amendment) MVP for Harbour & Hill, and the legacy fixes it needs
 
 ## Tasks
-- [ ] [[booking-and-amendment-domain-rules|Booking and Amendment domain rules]]
-- [ ] [[amend-a-roomvista-booking-end-to-end|Amend a Roomvista booking end to end]]
-- [ ] [[refuse-amendments-that-are-not-allowed|Refuse amendments that are not allowed]]
-- [ ] [[handle-an-amendment-roomvista-decline|Handle an amendment Roomvista decline]]
-- [ ] [[handle-on-request-amendments|Handle on-request amendments]]
-- [ ] [[amendment-history|Amendment history]]
-- [ ] [[handle-amendments-with-an-unknown-outcome|Handle amendments with an unknown outcome]]
-- [ ] [[on-request-roomvista-bookings-are-saved-as-confirmed|On-request Roomvista bookings are saved as confirmed]]
-- [ ] [[reusable-idempotency-layer|Reusable idempotency layer]]
+- [ ] [[hh-0002-booking-and-amendment-domain-rules|HH-0002 Booking and Amendment domain rules]]
+- [ ] [[hh-0001-amend-a-roomvista-booking-end-to-end|HH-0001 Amend a Roomvista booking end to end]]
+- [ ] [[hh-0003-refuse-amendments-that-are-not-allowed|HH-0003 Refuse amendments that are not allowed]]
+- [ ] [[hh-0004-handle-an-amendment-roomvista-decline|HH-0004 Handle an amendment Roomvista decline]]
+- [ ] [[hh-0005-handle-on-request-amendments|HH-0005 Handle on-request amendments]]
+- [ ] [[hh-0006-amendment-history|HH-0006 Amendment history]]
+- [ ] [[hh-0007-handle-amendments-with-an-unknown-outcome|HH-0007 Handle amendments with an unknown outcome]]
+- [ ] [[hh-0008-on-request-roomvista-bookings-are-saved-as-confirmed|HH-0008 On-request Roomvista bookings are saved as confirmed]]
+- [ ] [[hh-0013-reusable-idempotency-layer|HH-0013 Reusable idempotency layer]]

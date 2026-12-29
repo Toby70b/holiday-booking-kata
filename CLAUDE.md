@@ -152,6 +152,8 @@ Every task and subtask has a code, `HH-0001` upwards, at the start of its title 
 unused number; numbers are never reused or changed, and they don't show priority. Branches are named after the task, e.g.
 `HH-0002-booking-domain-rules`.
 
+Check Obsidian is closed before editing board or task files: if it's open, the plugin can save its older copy over the edits.
+
 ---
 
 ## Command summary
