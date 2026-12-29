@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: Roomvista Partner API - Reservations
+  version: "2.4"
+  description: |
+    Extract from the Roomvista Partner API v2 covering creating, reading and cancelling reservations.
+    See roomvista-amendments-v2.yaml for amendments.
+
+    Most reservations are confirmed immediately. Some properties confirm reservations manually, in which
+    case the reservation is created as ON_REQUEST with a provisional confirmation number (RVOR...).
+
+    The property has 48 hours to respond. If it does not, Roomvista give a final answer within 72 hours of
+    the request, after which an undecided reservation is declined. Roomvista does not send notifications;
+    use GET /reservations/{confirmationNumber} or the Partner Extranet to check progress.
+
+    When the property accepts, the reservation becomes CONFIRMED and is given a final confirmation number
+    (RV...). The provisional number can still be used to look the reservation up; the response carries the
+    final number.
+
+    Dates use the format dd/MM/yyyy. Money is returned as decimal strings in GBP.
+servers:
+  - url: https://api.roomvista.co.uk/roomvista/v2
+security:
+  - ApiKey: []
+
+paths:
+  /reservations:
+    post:
+      summary: Create a reservation
+      operationId: createReservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+            example:
+              hotelCode: RV1007
+              arrival: 12/03/2027
+              nights: 4
+              adults: 2
+              leadName: Sarah Jones
+              clientRef: HH-20261104-0042
+      responses:
+        '200':
+          description: |
+            The reservation was created. Check `result`: a 200 does not mean the reservation is confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationCreated'
+              examples:
+                confirmed:
+                  value:
+                    result: CONFIRMED
+                    confirmationNumber: RV4821937
+                    hotelCode: RV1007
+                onRequest:
+                  value:
+                    result: ON_REQUEST
+                    confirmationNumber: RVOR482193
+                    hotelCode: RV1050
+                    message: Awaiting confirmation from property
+        '409':
+          description: No availability. No reservation was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                errorCode: NO_AVAILABILITY
+                message: No rooms available for the requested arrival
+
+  /reservations/{confirmationNumber}:
+    parameters:
+      - name: confirmationNumber
+        in: path
+        required: true
+        description: The provisional (RVOR...) or final (RV...) confirmation number
+        schema:
+          type: string
+          pattern: '^RV(OR)?[0-9]+$'
+
+    get:
+      summary: Get a reservation and its current status
+      operationId: getReservation
+      responses:
+        '200':
+          description: The reservation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+              examples:
+                confirmed:
+                  value:
+                    confirmationNumber: RV4821937
+                    clientRef: HH-20261104-0042
+                    hotelCode: RV1007
+                    status: CONFIRMED
+                    arrival: 12/03/2027
+                    nights: 4
+                    nightlyRate: "112.00"
+                    cancellationDeadline: 05/03/2027
+                declinedByProperty:
+                  value:
+                    confirmationNumber: RVOR482193
+                    clientRef: HH-20261104-0051
+                    hotelCode: RV1050
+                    status: CANCELLED
+                    statusReason: DECLINED_BY_PROPERTY
+                    arrival: 12/03/2027
+                    nights: 2
+                    nightlyRate: "85.00"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: Cancel a reservation
+      operationId: cancelReservation
+      description: |
+        Free up to the reservation's cancellationDeadline. After the deadline the reservation is still
+        cancelled, and the full cost of the stay is added to the partner's monthly invoice.
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              example:
+                result: CANCELLED
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+
+  responses:
+    NotFound:
+      description: No reservation with this confirmation number for your account
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: NOT_FOUND
+            message: Reservation not found
+
+  schemas:
+    ReservationRequest:
+      type: object
+      required: [hotelCode, arrival, nights, adults, leadName, clientRef]
+      properties:
+        hotelCode:
+          type: string
+        arrival:
+          type: string
+          description: Arrival date, dd/MM/yyyy
+          example: 12/03/2027
+        nights:
+          type: integer
+          minimum: 1
+          maximum: 28
+        adults:
+          type: integer
+          minimum: 1
+        leadName:
+          type: string
+        clientRef:
+          type: string
+          description: The partner's own booking reference
+
+    ReservationCreated:
+      type: object
+      required: [result, confirmationNumber, hotelCode]
+      properties:
+        result:
+          type: string
+          enum: [CONFIRMED, ON_REQUEST]
+        confirmationNumber:
+          type: string
+          description: Final (RV...) when CONFIRMED, provisional (RVOR...) when ON_REQUEST
+        hotelCode:
+          type: string
+        message:
+          type: string
+
+    Reservation:
+      type: object
+      required: [confirmationNumber, clientRef, hotelCode, status, arrival, nights]
+      properties:
+        confirmationNumber:
+          type: string
+        clientRef:
+          type: string
+        hotelCode:
+          type: string
+        status:
+          type: string
+          enum: [CONFIRMED, ON_REQUEST, CANCELLED]
+        statusReason:
+          type: string
+          enum: [CANCELLED_BY_PARTNER, DECLINED_BY_PROPERTY, NO_RESPONSE_FROM_PROPERTY]
+          description: Only when CANCELLED
+        arrival:
+          type: string
+        nights:
+          type: integer
+        nightlyRate:
+          type: string
+        cancellationDeadline:
+          type: string
+
+    Error:
+      type: object
+      required: [errorCode, message]
+      properties:
+        errorCode:
+          type: string
+        message:
+          type: string
