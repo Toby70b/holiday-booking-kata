@@ -23,6 +23,9 @@ info:
     GET /reservations/{confirmationNumber} or the Partner Extranet to check progress. Properties
     normally respond within 48 hours.
 
+    An on-request amendment cannot be withdrawn through the API; use the Partner Extranet. To cancel the
+    whole reservation, see roomvista-reservations-v2.yaml.
+
     Roomvista notifies the property of all amendments. Partners do not need to contact the hotel.
 
     Dates use the format dd/MM/yyyy. Money is returned as decimal strings in GBP.
@@ -163,20 +166,6 @@ paths:
               example:
                 errorCode: RESERVATION_NOT_CONFIRMED
                 message: Reservation RVOR482193 is awaiting confirmation from the property
-
-    delete:
-      summary: Cancel a reservation
-      operationId: cancelReservation
-      description: Unchanged from v2.0. Included for reference.
-      responses:
-        '200':
-          description: Cancelled
-          content:
-            application/json:
-              example:
-                result: CANCELLED
-        '404':
-          $ref: '#/components/responses/NotFound'
 
 components:
   securitySchemes:

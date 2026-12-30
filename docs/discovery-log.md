@@ -608,3 +608,33 @@ Agreed **for the pilot only**, reviewed afterwards:
   calls the MVP would cover; baseline numbers.
 - Risk: Roomvista amends but our record fails to save (how to detect; worth guarding?). Next: consolidate requirements and open decisions, then a first [COACH]
   draft.
+
+---
+
+## 2026-12-30: Cancelling while an amendment is on request, and unchanged dates (found while coding HH-0002)
+
+### Cancelling a booking with an open amendment
+- I'd assumed an amendment means the customer still wants the booking. They could cancel while it's on request.
+  This never came up in the interviews.
+- Once the amendment is confirmed, it's a normal cancellation on the new dates.
+- Roomvista's specs don't say what cancelling a reservation does to an open amendment. The API can't withdraw an
+  amendment; Res Ops would have to do it on the extranet. Customers can also cancel on the website, with no agent
+  involved.
+- Options discussed: withdraw first, then cancel (manual, so the customer waits); block cancelling until it's
+  decided (up to 72 hours, could push them into a worse refund band); cancel now and close the amendment (relies on
+  Roomvista dropping the request). Claude leans towards the third if Sophie confirms that. **Not decided.**
+- Whichever is chosen, confirming an amendment should be refused if the booking isn't confirmed. What happens if
+  Roomvista accept after the cancellation is open; suggested settling it before the pilot.
+- To ask:
+  - Sophie: what happens to an open amendment when we cancel? Could the hotel still accept it, and could we be
+    charged?
+  - Gareth: would his team need to do anything on the extranet?
+  - Martin: is the refund based on the original dates? What if the hotel has accepted but we haven't recorded it?
+  - Donna: what should the customer be told?
+
+### Amending to the dates the booking already has
+- Currently allowed by the new domain code. I think it's pointless and likely an agent's mistake.
+- Roomvista's spec refuses it: 422 NOTHING_TO_AMEND. Sending one could never succeed, so refusing it ourselves
+  doesn't depend on a stakeholder.
+- Optional, for Donna: would an agent ever do this on purpose, e.g. to get a confirmation resent? If so, that's a
+  separate need.
