@@ -23,6 +23,11 @@ public class AmendmentNotAllowedException extends RuntimeException {
         /**
          * Amendment attempt on a booking that already has an open amendment.
          */
-        OPEN_AMENDMENT_ALREADY_EXISTS
+        OPEN_AMENDMENT_ALREADY_EXISTS,
+
+        /**
+         * Amendment attempt for a different number of nights than the original booking
+         */
+        AMENDMENT_TOTAL_NIGHTS_DIFFER_TO_ORIGINAL_BOOKING
     }
 }
