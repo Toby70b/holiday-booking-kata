@@ -8,11 +8,11 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.LocalDate;
 
+import static com.harbourhill.holidays.domain.AmendmentStatus.REQUESTED;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.AMENDMENT_NOT_OPEN;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.NO_AMENDMENT_FOUND;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException.AmendmentRefusalReason.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BookingTest {
@@ -50,6 +50,38 @@ class BookingTest {
         //When/Then
         AmendmentNotAllowedException exception = assertThrows(AmendmentNotAllowedException.class, () -> booking.amend(amendmentDate));
         assertThat(exception.getReason()).isEqualTo(AMENDMENT_TOTAL_NIGHTS_DIFFER_TO_ORIGINAL_BOOKING);
+    }
+
+    @Test
+    void new_amendment_created_with_the_correct_status() {
+        //Given
+        Booking booking = new Booking(BookingStatus.CONFIRMED, BOOKING_DATE);
+        BookingDate amendmentDate = new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6));
+
+        //When
+        booking.amend(amendmentDate);
+
+        //Then
+        assertThat(booking.getAmendment()).isNotNull();
+        assertThat(booking.getAmendment().getStatus()).isNotNull();
+        assertThat(booking.getAmendment().getStatus()).isEqualTo(REQUESTED);
+    }
+
+    @Test
+    void new_amendment_created_with_the_correct_booking_dates() {
+        //Given
+        Booking booking = new Booking(BookingStatus.CONFIRMED, BOOKING_DATE);
+        BookingDate amendmentDate = new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6));
+
+        //When
+        booking.amend(amendmentDate);
+
+        //Then
+        assertThat(booking.getAmendment()).isNotNull();
+        assertThat(booking.getAmendment().getAmendmentDate()).isNotNull();
+        assertThat(booking.getAmendment().getAmendmentDate().checkIn()).isEqualTo(amendmentDate.checkIn());
+        assertThat(booking.getAmendment().getAmendmentDate().checkOut()).isEqualTo(amendmentDate.checkOut());
+        assertThat(booking.getAmendment().getAmendmentDate().getNumberOfNights()).isEqualTo(1L);
     }
 
     //TODO tests these with on_request and requested statuses

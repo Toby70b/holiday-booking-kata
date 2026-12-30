@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.harbourhill.holidays.domain.AmendmentStatus.ON_REQUEST;
+import static com.harbourhill.holidays.domain.AmendmentStatus.REQUESTED;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.AMENDMENT_NOT_OPEN;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.NO_AMENDMENT_FOUND;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException.AmendmentRefusalReason.*;
@@ -47,7 +48,7 @@ public class Booking {
         validateAmendment(amendmentDate);
 
         log.info("Creating amendment for booking with status {} and booking date {}", bookingStatus, bookingDate);
-        Amendment amendment = new Amendment(ON_REQUEST, amendmentDate);
+        Amendment amendment = new Amendment(REQUESTED, amendmentDate);
         this.amendment = amendment;
         return amendment;
     }
