@@ -13,7 +13,7 @@ public record BookingDate(LocalDate checkIn, LocalDate checkOut) {
     /**
      * Creates a new value object. the following invariants are validated:
      * <ul>
-     *     <li>The check-in date must be after the check-out date</li>
+     *     <li>The check-in date must be before the check-out date</li>
      * </ul>
      *
      * @param checkIn  the check-in date for the booking. Must be non-null
