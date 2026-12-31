@@ -64,15 +64,9 @@ public class Booking {
             throw new AmendmentConfirmationException(NO_AMENDMENT_FOUND);
         }
 
-        if (!amendment.isOpen()) {
-            log.error("Attempted to confirm amendment for booking with [{}] but amendment is not open, amendment status = [{}]"
-                    ,reference.reference(), amendment.getStatus());
-            throw new AmendmentConfirmationException(AMENDMENT_NOT_OPEN);
-        }
-
         log.info("Confirming amendment for booking [{}]", reference.reference());
-        this.bookingDate = new BookingDate(amendment.getAmendmentDate().checkIn(), amendment.getAmendmentDate().checkOut());
         amendment.confirm();
+        this.bookingDate = new BookingDate(amendment.getAmendmentDate().checkIn(), amendment.getAmendmentDate().checkOut());
     }
 
     public void declineAmendment(AmendmentDeclineReason declineReason) {

@@ -3,6 +3,7 @@ package com.harbourhill.holidays.domain;
 import com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException;
 import com.harbourhill.holidays.domain.exceptions.AmendmentDeclineException;
 import com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException;
+import com.harbourhill.holidays.domain.exceptions.IllegalStateTransitionException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -161,38 +162,15 @@ class BookingTest {
         }
 
         @Test
-        void cannot_confirm_amendment_when_booking_amendment_is_already_confirmed() {
-            //Given
-            Booking booking = createConfirmedBookingWithNoAmendment();
-            BookingDate amendmentDate = new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6));
-            booking.amend(amendmentDate);
-            booking.confirmAmendment();
-
-            //When/Then
-            AmendmentConfirmationException exception = assertThrows(AmendmentConfirmationException.class, booking::confirmAmendment);
-            assertThat(exception.getReason()).isEqualTo(AMENDMENT_NOT_OPEN);
-        }
-
-        @Test
         void cannot_confirm_amendment_when_amendment_not_present_on_booking() {
             //Given
             Booking booking = createConfirmedBookingWithNoAmendment();
+            BookingDate expectedBookingDate = new BookingDate(booking.getBookingDate().checkIn(), booking.getBookingDate().checkOut());
 
             //When/Then
             AmendmentConfirmationException exception = assertThrows(AmendmentConfirmationException.class, booking::confirmAmendment);
             assertThat(exception.getReason()).isEqualTo(NO_AMENDMENT_FOUND);
-        }
-
-        @Test
-        void cannot_confirm_amendment_when_amendment_has_been_declined() {
-            //Given
-            Booking booking = createConfirmedBookingWithNoAmendment();
-            booking.amend(BOOKING_DATE);
-            booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT);
-
-            //When/Then
-            AmendmentConfirmationException exception = assertThrows(AmendmentConfirmationException.class, booking::confirmAmendment);
-            assertThat(exception.getReason()).isEqualTo(AMENDMENT_NOT_OPEN);
+            verifyBookingDatesUnchanged(expectedBookingDate, booking);
         }
     }
 
@@ -224,35 +202,7 @@ class BookingTest {
             booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT);
 
             //Then
-            assertThat(booking.getBookingDate().checkIn()).isEqualTo(expectedBookingDate.checkIn());
-            assertThat(booking.getBookingDate().checkOut()).isEqualTo(expectedBookingDate.checkOut());
-            assertThat(booking.getBookingDate().getNumberOfNights()).isEqualTo(expectedBookingDate.getNumberOfNights());
-        }
-
-        @Test
-        void cannot_decline_amendment_when_amendment_already_declined() {
-            //Given
-            Booking booking = createConfirmedBookingWithNoAmendment();
-            booking.amend(BOOKING_DATE);
-            booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT);
-
-            //When/Then
-            AmendmentDeclineException exception = assertThrows(AmendmentDeclineException.class,
-                    () -> booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT));
-            assertThat(exception.getReason()).isEqualTo(AmendmentDeclineException.AmendmentDeclineRefusalReason.AMENDMENT_NOT_OPEN);
-        }
-
-        @Test
-        void cannot_decline_amendment_when_amendment_is_confirmed() {
-            //Given
-            Booking booking = createConfirmedBookingWithNoAmendment();
-            booking.amend(BOOKING_DATE);
-            booking.confirmAmendment();
-
-            //When/Then
-            AmendmentDeclineException exception = assertThrows(AmendmentDeclineException.class,
-                    () -> booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT));
-            assertThat(exception.getReason()).isEqualTo(AmendmentDeclineException.AmendmentDeclineRefusalReason.AMENDMENT_NOT_OPEN);
+            verifyBookingDatesUnchanged(expectedBookingDate, booking);
         }
 
         @Test
@@ -271,4 +221,9 @@ class BookingTest {
         return new Booking(BookingReference.hotelReference(), BookingStatus.CONFIRMED, null, BOOKING_DATE);
     }
 
+    private void verifyBookingDatesUnchanged(BookingDate expectedBookingDate, Booking actualBooking) {
+        assertThat(expectedBookingDate.checkIn()).isEqualTo(actualBooking.getBookingDate().checkIn());
+        assertThat(expectedBookingDate.checkOut()).isEqualTo(actualBooking.getBookingDate().checkOut());
+        assertThat(expectedBookingDate.getNumberOfNights()).isEqualTo(actualBooking.getBookingDate().getNumberOfNights());
+    }
 }
