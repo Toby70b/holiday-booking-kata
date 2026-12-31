@@ -17,6 +17,10 @@ public class Amendment {
         this.status = AmendmentStatus.DECLINED;
     }
 
+    void onRequest() {
+        this.status = AmendmentStatus.ON_REQUEST;
+    }
+
     public boolean isOpen(){
         return status == AmendmentStatus.REQUESTED || status == AmendmentStatus.ON_REQUEST;
     }

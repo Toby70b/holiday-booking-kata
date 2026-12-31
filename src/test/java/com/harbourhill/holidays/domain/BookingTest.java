@@ -63,6 +63,25 @@ class BookingTest {
         }
 
         @Test
+        void booking_with_closed_amendment_can_be_amended() {
+            //Given
+            Booking booking = createConfirmedBookingWithNoAmendment();
+            booking.amend(BOOKING_DATE);
+            booking.confirmAmendment();
+
+            BookingDate newBookingDate = new BookingDate(LocalDate.now().plusDays(1), LocalDate.now().plusDays(2));
+            booking.amend(newBookingDate);
+
+            //When/Then
+            assertThat(booking.getAmendment()).isNotNull();
+            assertThat(booking.getAmendment().getStatus()).isNotNull();
+            assertThat(booking.getAmendment().getStatus()).isEqualTo(REQUESTED);
+            assertThat(booking.getAmendment().getAmendmentDate().checkIn()).isEqualTo(newBookingDate.checkIn());
+            assertThat(booking.getAmendment().getAmendmentDate().checkOut()).isEqualTo(newBookingDate.checkOut());
+            assertThat(booking.getAmendment().getAmendmentDate().getNumberOfNights()).isEqualTo(1L);
+        }
+
+        @Test
         void amendment_must_be_for_same_number_of_nights_as_original_booking() {
             //Given
             Booking booking = createConfirmedBookingWithNoAmendment();
@@ -199,7 +218,7 @@ class BookingTest {
             //Given
             Booking booking = createConfirmedBookingWithNoAmendment();
             BookingDate expectedBookingDate = new BookingDate(booking.getBookingDate().checkIn(), booking.getBookingDate().checkOut());
-            booking.amend(BOOKING_DATE);
+            booking.amend(new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6)));
 
             //When
             booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT);
