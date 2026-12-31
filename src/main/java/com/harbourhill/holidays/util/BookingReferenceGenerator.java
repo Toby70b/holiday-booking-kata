@@ -6,16 +6,18 @@ public final class BookingReferenceGenerator {
 
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
+    public static final String HOTEL_BOOKING_REFERENCE_PREFIX = "HH";
+    public static final String CAR_HIRE_BOOKING_REFERENCE_PREFIX = "HHC";
 
     private BookingReferenceGenerator() {
     }
 
     public static String hotelReference() {
-        return "HH" + randomChars(6);
+        return HOTEL_BOOKING_REFERENCE_PREFIX + randomChars(6);
     }
 
     public static String carHireReference() {
-        return "HHC" + randomChars(6);
+        return CAR_HIRE_BOOKING_REFERENCE_PREFIX + randomChars(6);
     }
 
     private static String randomChars(int length) {

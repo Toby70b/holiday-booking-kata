@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Exception thrown when a non-recoverable business error occurs when amending a booking.
+ * Exception thrown when a non-recoverable business error occurs when confirming an amendment.
  */
 @RequiredArgsConstructor
 @Getter
@@ -12,7 +12,7 @@ public class AmendmentConfirmationException extends RuntimeException {
     private final AmendmentConfirmationRefusalReason reason;
 
     /**
-     * Enum indicating the reason the amendment was refused
+     * Enum indicating the reason the amendment could not be confirmed
      */
     public enum AmendmentConfirmationRefusalReason {
         /**

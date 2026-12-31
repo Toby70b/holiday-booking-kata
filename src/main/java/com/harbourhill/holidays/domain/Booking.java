@@ -1,11 +1,12 @@
 package com.harbourhill.holidays.domain;
 
 import com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException;
+import com.harbourhill.holidays.domain.exceptions.AmendmentDeclineException;
 import com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import static com.harbourhill.holidays.domain.AmendmentStatus.ON_REQUEST;
 import static com.harbourhill.holidays.domain.AmendmentStatus.REQUESTED;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.AMENDMENT_NOT_OPEN;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.NO_AMENDMENT_FOUND;
@@ -24,16 +25,14 @@ import static com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedExce
  *
  */
 @Slf4j
-@Getter
+@AllArgsConstructor
 public class Booking {
 
-    public Booking(BookingStatus bookingStatus, BookingDate bookingDate) {
-        this.bookingStatus = bookingStatus;
-        this.bookingDate = bookingDate;
-    }
-
+    private final BookingReference reference;
     private BookingStatus bookingStatus;
+    @Getter
     private Amendment amendment;
+    @Getter
     private BookingDate bookingDate;
 
     /**
@@ -47,7 +46,7 @@ public class Booking {
     public Amendment amend(BookingDate amendmentDate) {
         validateAmendment(amendmentDate);
 
-        log.info("Creating amendment for booking with status {} and booking date {}", bookingStatus, bookingDate);
+        log.info("Creating amendment for booking [{}]", reference.getReference());
         Amendment amendment = new Amendment(REQUESTED, amendmentDate);
         this.amendment = amendment;
         return amendment;
@@ -57,26 +56,48 @@ public class Booking {
         //TODO should validate that booking is open
 
         if (amendment == null) {
-            log.error("Attempted to confirm amendment for booking with status {} and booking date {} but no amendment exists", bookingStatus, bookingDate);
+            log.error("Attempted to confirm amendment for booking [{}] but no amendment was present", reference.getReference());
             throw new AmendmentConfirmationException(NO_AMENDMENT_FOUND);
         }
 
         if (!amendment.isOpen()) {
-            log.error("Attempted to confirm amendment for booking with status {} and booking date {} but amendment is not open", bookingStatus, bookingDate);
+            log.error("Attempted to confirm amendment for booking with [{}] but amendment is not open, amendment status = [{}]"
+                    ,reference.getReference(), amendment.getStatus());
             throw new AmendmentConfirmationException(AMENDMENT_NOT_OPEN);
         }
 
-        log.info("Confirming amendment for booking with status {} and booking date {}", bookingStatus, bookingDate);
+        log.info("Confirming amendment for booking [{}]", reference.getReference());
         this.bookingDate = new BookingDate(amendment.getAmendmentDate().checkIn(), amendment.getAmendmentDate().checkOut());
         amendment.confirm();
     }
 
-    public void declineAmendment() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public void declineAmendment(AmendmentDeclineReason declineReason) {
+        if (amendment == null) {
+            log.error("Attempted to decline amendment for booking [{}] but no amendment was present", reference.getReference());
+            throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_AMENDMENT_FOUND);
+        }
+
+        if (!amendment.isOpen()) {
+            log.error("Attempted to decline amendment for booking [{}] but amendment is not open, amendment status = [{}]"
+                    ,reference.getReference(), amendment.getStatus());
+            throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.AMENDMENT_NOT_OPEN);
+        }
+
+        log.info("Declining amendment for booking [{}] for reason [{}]", reference.getReference(), declineReason);
+        amendment.decline();
     }
 
     public void awaitAmendmentDecision() {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    /**
+     * Get the booking's reference
+     *
+     * @return the booking's reference
+     */
+    public String getReference() {
+        return reference.getReference();
     }
 
     /**
@@ -110,6 +131,11 @@ public class Booking {
         }
     }
 
+    /**
+     * Determine if the booking is confirmed
+     *
+     * @return true if the booking is confirmed, otherwise false
+     */
     private boolean isConfirmed() {
         return bookingStatus == BookingStatus.CONFIRMED;
     }

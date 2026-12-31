@@ -9,8 +9,12 @@ public class Amendment {
     private AmendmentStatus status;
     private final BookingDate amendmentDate;
 
-    public void confirm() {
+    void confirm() {
         this.status = AmendmentStatus.CONFIRMED;
+    }
+
+    void decline() {
+        this.status = AmendmentStatus.DECLINED;
     }
 
     public boolean isOpen(){
