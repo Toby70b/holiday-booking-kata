@@ -1,4 +1,4 @@
-package com.harbourhill.holidays.util;
+package com.harbourhill.holidays.domain.util;
 
 import java.security.SecureRandom;
 

@@ -60,7 +60,7 @@ public class Booking {
     public void confirmAmendment() {
         if (amendment == null) {
             log.error("Attempted to confirm amendment for booking [{}] but no amendment was present", reference.reference());
-            throw new AmendmentNotFoundException("Amendment not found for booking [" + reference.reference() + "]");
+            throw new AmendmentNotFoundException("Amendment to confirm amendment found for booking " + "[" + reference.reference() + "] but none was found");
         }
 
         log.debug("Confirming amendment for booking [{}]", reference.reference());
@@ -78,7 +78,7 @@ public class Booking {
     public void declineAmendment(AmendmentDeclineReason declineReason) {
         if (amendment == null) {
             log.error("Attempted to decline amendment for booking [{}] but no amendment was present", reference.reference());
-            throw new AmendmentNotFoundException("Amendment not found for booking [" + reference.reference() + "]");
+            throw new AmendmentNotFoundException("Attempted to decline amendment for booking " + "[" + reference.reference() + "] but none was found");
         }
 
         if (declineReason == null) {
@@ -86,8 +86,10 @@ public class Booking {
             throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_DECLINE_REASON_PROVIDED);
         }
 
-        log.info("Declining amendment for booking [{}] for reason [{}]", reference.reference(), declineReason);
+        log.debug("Declining amendment for booking [{}] for reason [{}]", reference.reference(), declineReason);
         amendment.decline();
+        log.info("Amendment declined for booking [{}]. Reason: [{}]", reference.reference(), declineReason);
+
     }
 
     /**
@@ -97,11 +99,12 @@ public class Booking {
     public void awaitAmendmentDecision() {
         if (amendment == null) {
             log.error("Attempted to move amendment to on request status for booking [{}] but no amendment was present", reference.reference());
-            throw new AmendmentNotFoundException("Amendment not found for booking [" + reference.reference() + "]");
+            throw new AmendmentNotFoundException("Attempted to move amendment to on request status for booking " + "[" + reference.reference() + "] but none was found");
         }
 
-        log.info("Moving amendment to on request status for booking [{}]", reference.reference());
+        log.debug("Moving amendment to on request status for booking [{}]", reference.reference());
         amendment.onRequest();
+        log.info("Amendment moved to on request status for booking [{}]", reference.reference());
     }
 
     /**
@@ -127,17 +130,17 @@ public class Booking {
      */
     private void validateAmendment(BookingDate amendmentDate) {
         if (!isConfirmed()) {
-            log.error("Attempt to amend a booking that is not confirmed");
+            log.error("Attempt to amend a booking [{}] that is not confirmed", reference.reference());
             throw new AmendmentNotAllowedException(BOOKING_NOT_CONFIRMED);
         }
 
         if (this.amendment != null && this.amendment.isOpen()) {
-            log.error("Attempt to amend a booking that already has an open amendment");
+            log.error("Attempt to amend a booking [{}] that already has an open amendment", reference.reference());
             throw new AmendmentNotAllowedException(OPEN_AMENDMENT_ALREADY_EXISTS);
         }
 
         if (this.bookingDate.getNumberOfNights() != amendmentDate.getNumberOfNights()) {
-            log.error("Attempt to amend a booking with a different number of nights than the original booking");
+            log.error("Attempt to amend a booking [{}] with a different number of nights than the original booking", reference.reference());
             throw new AmendmentNotAllowedException(AMENDMENT_TOTAL_NIGHTS_DIFFER_TO_ORIGINAL_BOOKING);
         }
     }

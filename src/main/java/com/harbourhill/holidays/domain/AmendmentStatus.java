@@ -10,7 +10,7 @@ public enum AmendmentStatus {
     REQUESTED,
 
     /**
-     * The amendment has been sent to the supplier. It's awaiting a final decision from the supplier
+     * The amendment has been successfully sent to the hotel and awaits their final decision.
      */
     ON_REQUEST,
 
