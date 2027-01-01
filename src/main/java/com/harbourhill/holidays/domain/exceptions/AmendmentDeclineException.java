@@ -23,6 +23,11 @@ public class AmendmentDeclineException extends RuntimeException {
         /**
          * Attempt to confirm an amendment which is not in an open state.
          */
-        AMENDMENT_NOT_OPEN
+        AMENDMENT_NOT_OPEN,
+
+        /**
+         * Attempt to decline an amendment without providing a reason
+         */
+        NO_DECLINE_REASON_PROVIDED
     }
 }

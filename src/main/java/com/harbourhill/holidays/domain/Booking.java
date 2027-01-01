@@ -9,7 +9,6 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.harbourhill.holidays.domain.AmendmentStatus.REQUESTED;
-import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.AMENDMENT_NOT_OPEN;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.NO_AMENDMENT_FOUND;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException.AmendmentRefusalReason.*;
 
@@ -45,7 +44,6 @@ public class Booking {
      * @param amendmentDate the provisional booking date for the amendment. Must be non-null and have the same number
      *                      of nights as the original booking date.
      * @return the newly created amendment
-     * @throws AmendmentNotAllowedException if amendment is not allowed due to business rules
      */
     public Amendment amend(BookingDate amendmentDate) {
         validateAmendment(amendmentDate);
@@ -56,29 +54,37 @@ public class Booking {
         return amendment;
     }
 
+    /**
+     * Confirms the open amendment associated with the booking. This will overwrite the existing booking's booking dates
+     * with the amendment booking dates. Confirmation must only be performed on a booking with an open amendment.
+     */
     public void confirmAmendment() {
-        //TODO should validate that booking is open
-
         if (amendment == null) {
             log.error("Attempted to confirm amendment for booking [{}] but no amendment was present", reference.reference());
             throw new AmendmentConfirmationException(NO_AMENDMENT_FOUND);
         }
 
-        log.info("Confirming amendment for booking [{}]", reference.reference());
+        log.debug("Confirming amendment for booking [{}]", reference.reference());
         amendment.confirm();
         this.bookingDate = new BookingDate(amendment.getAmendmentDate().checkIn(), amendment.getAmendmentDate().checkOut());
+        log.info("Amendment confirmed for booking [{}]. New booking dates: [{}] to [{}]", reference.reference(), bookingDate.checkIn(), bookingDate.checkOut());
     }
 
+    /**
+     * Declines the open amendment associated with the booking. This will leave the existing booking's booking dates unchanged.
+     * Decline must only be performed on a booking with an open amendment.
+     *
+     * @param declineReason the reason for declining the amendment. Must be non-null.
+     */
     public void declineAmendment(AmendmentDeclineReason declineReason) {
         if (amendment == null) {
             log.error("Attempted to decline amendment for booking [{}] but no amendment was present", reference.reference());
             throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_AMENDMENT_FOUND);
         }
 
-        if (!amendment.isOpen()) {
-            log.error("Attempted to decline amendment for booking [{}] but amendment is not open, amendment status = [{}]"
-                    ,reference.reference(), amendment.getStatus());
-            throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.AMENDMENT_NOT_OPEN);
+        if (declineReason == null) {
+            log.error("Attempted to decline amendment for booking [{}] but no decline reason was provided", reference.reference());
+            throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_DECLINE_REASON_PROVIDED);
         }
 
         log.info("Declining amendment for booking [{}] for reason [{}]", reference.reference(), declineReason);
@@ -86,6 +92,7 @@ public class Booking {
     }
 
     public void awaitAmendmentDecision() {
+
     }
 
     /**
@@ -110,8 +117,6 @@ public class Booking {
      * @throws AmendmentNotAllowedException if any of the above assertions are violated
      */
     private void validateAmendment(BookingDate amendmentDate) {
-        //TODO we should also check the booking is not in the past.
-
         if (!isConfirmed()) {
             log.error("Attempt to amend a booking that is not confirmed");
             throw new AmendmentNotAllowedException(BOOKING_NOT_CONFIRMED);

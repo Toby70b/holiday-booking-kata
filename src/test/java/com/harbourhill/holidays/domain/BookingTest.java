@@ -13,7 +13,6 @@ import java.time.LocalDate;
 
 import static com.harbourhill.holidays.domain.AmendmentDeclineReason.SUPPLIER_DECLINED_AMENDMENT;
 import static com.harbourhill.holidays.domain.AmendmentStatus.REQUESTED;
-import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.AMENDMENT_NOT_OPEN;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.NO_AMENDMENT_FOUND;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException.AmendmentRefusalReason.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -129,7 +128,6 @@ class BookingTest {
 
     @Nested
     class AmendmentConfirmation {
-        //TODO tests these with on_request and requested statuses
         @Test
         void confirm_amendment_updates_original_booking_date_with_amendment_booking_date() {
             //Given
@@ -146,7 +144,6 @@ class BookingTest {
             assertThat(booking.getBookingDate().getNumberOfNights()).isEqualTo(amendmentDate.getNumberOfNights());
         }
 
-        //TODO tests these with on_request and requested statuses
         @Test
         void confirm_amendment_updates_amendment_status_to_confirmed() {
             //Given
@@ -172,11 +169,24 @@ class BookingTest {
             assertThat(exception.getReason()).isEqualTo(NO_AMENDMENT_FOUND);
             verifyBookingDatesUnchanged(expectedBookingDate, booking);
         }
+
+        @Test
+        void failure_to_confirm_amendment_does_not_alter_booking_dates() {
+            //Given
+            Booking booking = createConfirmedBookingWithNoAmendment();
+            BookingDate expectedBookingDate = new BookingDate(booking.getBookingDate().checkIn(), booking.getBookingDate().checkOut());
+            BookingDate amendmentDate = new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6));
+            booking.amend(amendmentDate);
+            booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT);
+
+            //When/Then
+            assertThrows(IllegalStateTransitionException.class, booking::confirmAmendment);
+            verifyBookingDatesUnchanged(expectedBookingDate, booking);
+        }
     }
 
     @Nested
     class AmendmentDecline {
-        //TODO tests these with on_request and requested statuses
         @Test
         void decline_amendment_updates_amendment_status_to_declined() {
             //Given
@@ -190,7 +200,6 @@ class BookingTest {
             assertThat(booking.getAmendment().getStatus()).isEqualTo(AmendmentStatus.DECLINED);
         }
 
-        //TODO tests these with on_request and requested statuses
         @Test
         void decline_amendment_does_not_change_booking_dates() {
             //Given
@@ -214,6 +223,18 @@ class BookingTest {
             AmendmentDeclineException exception = assertThrows(AmendmentDeclineException.class,
                     () -> booking.declineAmendment(SUPPLIER_DECLINED_AMENDMENT));
             assertThat(exception.getReason()).isEqualTo(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_AMENDMENT_FOUND);
+        }
+
+        @Test
+        void cannot_decline_amendment_without_reason() {
+            // Given
+            Booking booking = createConfirmedBookingWithNoAmendment();
+            booking.amend(new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6)));
+
+            //When/Then
+            AmendmentDeclineException exception = assertThrows(AmendmentDeclineException.class,
+                    () -> booking.declineAmendment(null));
+            assertThat(exception.getReason()).isEqualTo(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_DECLINE_REASON_PROVIDED);
         }
     }
 
