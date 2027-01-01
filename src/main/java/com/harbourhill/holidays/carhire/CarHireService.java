@@ -15,7 +15,7 @@ import com.harbourhill.holidays.service.BookingStateException;
 import com.harbourhill.holidays.service.BookingValidationException;
 import com.harbourhill.holidays.service.DiscountCodeService;
 import com.harbourhill.holidays.service.RefundService;
-import com.harbourhill.holidays.util.BookingReferenceGenerator;
+import com.harbourhill.holidays.domain.util.BookingReferenceGenerator;
 import com.harbourhill.holidays.util.MoneyUtils;
 import com.harbourhill.holidays.web.dto.CreateBookingRequest;
 import lombok.RequiredArgsConstructor;

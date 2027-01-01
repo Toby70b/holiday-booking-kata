@@ -608,3 +608,45 @@ Agreed **for the pilot only**, reviewed afterwards:
   calls the MVP would cover; baseline numbers.
 - Risk: Roomvista amends but our record fails to save (how to detect; worth guarding?). Next: consolidate requirements and open decisions, then a first [COACH]
   draft.
+
+---
+
+## 2026-12-30: Cancelling while an amendment is on request, and unchanged dates (found while coding HH-0002)
+
+### Cancelling a booking with an open amendment
+- I'd assumed an amendment means the customer still wants the booking. They could cancel while it's on request.
+  This never came up in the interviews.
+- Once the amendment is confirmed, it's a normal cancellation on the new dates.
+- Roomvista's specs don't say what cancelling a reservation does to an open amendment. The API can't withdraw an
+  amendment; Res Ops would have to do it on the extranet. Customers can also cancel on the website, with no agent
+  involved.
+- Options discussed: withdraw first, then cancel (manual, so the customer waits); block cancelling until it's
+  decided (up to 72 hours, could push them into a worse refund band); cancel now and close the amendment (relies on
+  Roomvista dropping the request). Claude leans towards the third if Sophie confirms that. **Not decided.**
+- Whichever is chosen, confirming an amendment should be refused if the booking isn't confirmed. What happens if
+  Roomvista accept after the cancellation is open; suggested settling it before the pilot.
+- To ask:
+  - Sophie: what happens to an open amendment when we cancel? Could the hotel still accept it, and could we be
+    charged?
+  - Gareth: would his team need to do anything on the extranet?
+  - Martin: is the refund based on the original dates? What if the hotel has accepted but we haven't recorded it?
+  - Donna: what should the customer be told?
+
+### Amending to the dates the booking already has
+- Currently allowed by the new domain code. I think it's pointless and likely an agent's mistake.
+- Roomvista's spec refuses it: 422 NOTHING_TO_AMEND. Sending one could never succeed, so refusing it ourselves
+  doesn't depend on a stakeholder.
+- Optional, for Donna: would an agent ever do this on purpose, e.g. to get a confirmation resent? If so, that's a
+  separate need.
+
+---
+
+## 2027-01-01: To discuss later: a shared word for "the hotel"
+
+- When car hire is picked up, a booking could be for a hotel or a car. "The hotel" won't fit both, so I'd like a
+  shared term for whoever finally provides the service. My first thought: "ultimate service provider" or similar.
+- Keep it separate from **supplier** (Roomvista, StayLink, DriveAway), which is who we book through.
+- To ask: what do Gareth, Donna and Sophie call it, and do they ever need one word for both? For car hire, is there
+  a separate party behind DriveAway, or are they the provider themselves?
+- Where it shows up now: the ON_REQUEST description ("passed to the hotel") and the amendment state diagram.
+- **Not decided.** No change needed for the Roomvista MVP, where it's always a hotel.
