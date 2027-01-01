@@ -19,7 +19,7 @@ import com.harbourhill.holidays.supplier.roomvista.RoomvistaClient;
 import com.harbourhill.holidays.supplier.roomvista.RoomvistaReservationResponse;
 import com.harbourhill.holidays.supplier.staylink.StayLinkAcknowledgement;
 import com.harbourhill.holidays.supplier.staylink.StayLinkClient;
-import com.harbourhill.holidays.util.BookingReferenceGenerator;
+import com.harbourhill.holidays.domain.util.BookingReferenceGenerator;
 import com.harbourhill.holidays.util.MoneyUtils;
 import com.harbourhill.holidays.web.dto.CreateBookingRequest;
 import lombok.RequiredArgsConstructor;

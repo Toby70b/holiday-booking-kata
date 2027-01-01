@@ -1,6 +1,6 @@
 package com.harbourhill.holidays.domain;
 
-import com.harbourhill.holidays.util.BookingReferenceGenerator;
+import com.harbourhill.holidays.domain.util.BookingReferenceGenerator;
 import lombok.NonNull;
 
 /**
