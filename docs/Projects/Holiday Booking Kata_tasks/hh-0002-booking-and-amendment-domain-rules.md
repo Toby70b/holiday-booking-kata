@@ -15,7 +15,7 @@ tags: ["amendments"]
 subtaskIds: []
 dependencies: []
 createdAt: "2026-12-29T11:43:44.000Z"
-updatedAt: "2026-12-31T15:27:12.883Z"
+updatedAt: "2027-01-01T12:33:27.815Z"
 timeLogs:
   - date: "2026-12-29"
     hours: 1.5
@@ -25,6 +25,9 @@ timeLogs:
     note: ""
   - date: "2026-12-31"
     hours: 2
+    note: ""
+  - date: "2027-01-01"
+    hours: 1.5
     note: ""
 ---
 

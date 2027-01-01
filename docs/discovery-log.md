@@ -638,3 +638,15 @@ Agreed **for the pilot only**, reviewed afterwards:
   doesn't depend on a stakeholder.
 - Optional, for Donna: would an agent ever do this on purpose, e.g. to get a confirmation resent? If so, that's a
   separate need.
+
+---
+
+## 2027-01-01: To discuss later: a shared word for "the hotel"
+
+- When car hire is picked up, a booking could be for a hotel or a car. "The hotel" won't fit both, so I'd like a
+  shared term for whoever finally provides the service. My first thought: "ultimate service provider" or similar.
+- Keep it separate from **supplier** (Roomvista, StayLink, DriveAway), which is who we book through.
+- To ask: what do Gareth, Donna and Sophie call it, and do they ever need one word for both? For car hire, is there
+  a separate party behind DriveAway, or are they the provider themselves?
+- Where it shows up now: the ON_REQUEST description ("passed to the hotel") and the amendment state diagram.
+- **Not decided.** No change needed for the Roomvista MVP, where it's always a hotel.

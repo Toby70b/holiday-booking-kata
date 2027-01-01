@@ -10,7 +10,7 @@ customFields: []
 teamMembers: []
 savedViews: []
 createdAt: "2026-12-29T11:43:44.000Z"
-updatedAt: "2026-12-31T15:27:12.884Z"
+updatedAt: "2027-01-01T12:33:27.815Z"
 ---
 
 # 🏨 Holiday Booking Kata
