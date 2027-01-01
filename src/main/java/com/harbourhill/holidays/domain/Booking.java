@@ -1,15 +1,14 @@
 package com.harbourhill.holidays.domain;
 
-import com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException;
 import com.harbourhill.holidays.domain.exceptions.AmendmentDeclineException;
 import com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException;
+import com.harbourhill.holidays.domain.exceptions.AmendmentNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.harbourhill.holidays.domain.AmendmentStatus.REQUESTED;
-import static com.harbourhill.holidays.domain.exceptions.AmendmentConfirmationException.AmendmentConfirmationRefusalReason.NO_AMENDMENT_FOUND;
 import static com.harbourhill.holidays.domain.exceptions.AmendmentNotAllowedException.AmendmentRefusalReason.*;
 
 /**
@@ -61,7 +60,7 @@ public class Booking {
     public void confirmAmendment() {
         if (amendment == null) {
             log.error("Attempted to confirm amendment for booking [{}] but no amendment was present", reference.reference());
-            throw new AmendmentConfirmationException(NO_AMENDMENT_FOUND);
+            throw new AmendmentNotFoundException("Amendment not found for booking [" + reference.reference() + "]");
         }
 
         log.debug("Confirming amendment for booking [{}]", reference.reference());
@@ -79,7 +78,7 @@ public class Booking {
     public void declineAmendment(AmendmentDeclineReason declineReason) {
         if (amendment == null) {
             log.error("Attempted to decline amendment for booking [{}] but no amendment was present", reference.reference());
-            throw new AmendmentDeclineException(AmendmentDeclineException.AmendmentDeclineRefusalReason.NO_AMENDMENT_FOUND);
+            throw new AmendmentNotFoundException("Amendment not found for booking [" + reference.reference() + "]");
         }
 
         if (declineReason == null) {
@@ -91,8 +90,18 @@ public class Booking {
         amendment.decline();
     }
 
+    /**
+     * Transitions the booking's amendment to an on request status while we await the final decision from the supplier.
+     * The amendment status must be REQUESTED.
+     */
     public void awaitAmendmentDecision() {
+        if (amendment == null) {
+            log.error("Attempted to move amendment to on request status for booking [{}] but no amendment was present", reference.reference());
+            throw new AmendmentNotFoundException("Amendment not found for booking [" + reference.reference() + "]");
+        }
 
+        log.info("Moving amendment to on request status for booking [{}]", reference.reference());
+        amendment.onRequest();
     }
 
     /**

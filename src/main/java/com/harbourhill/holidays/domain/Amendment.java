@@ -4,6 +4,9 @@ import com.harbourhill.holidays.domain.exceptions.IllegalStateTransitionExceptio
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * Entity that represents an amendment to a booking
+ */
 @AllArgsConstructor
 @Getter
 public class Amendment {
@@ -11,6 +14,9 @@ public class Amendment {
     private AmendmentStatus status;
     private final BookingDate amendmentDate;
 
+    /**
+     * Confirm the amendment, this updates the status. The amendment must be open for confirmation to succeed.
+     */
     void confirm() {
         if (!isOpen()) {
             // TODO add error log once we add amendment reference here
@@ -19,6 +25,9 @@ public class Amendment {
         this.status = AmendmentStatus.CONFIRMED;
     }
 
+    /**
+     * Decline the amendment, this updates the status. The amendment must be open for confirmation to succeed.
+     */
     void decline() {
         if (!isOpen()) {
             // TODO add error log once we add amendment reference here
@@ -27,6 +36,9 @@ public class Amendment {
         this.status = AmendmentStatus.DECLINED;
     }
 
+    /**
+     * Mark the amendment as on request, this updates the status. This can only be done if the amendment is in a requested status.
+     */
     void onRequest() {
         if (!this.isRequested()) {
             // TODO add error log once we add amendment reference here
@@ -39,6 +51,11 @@ public class Amendment {
         return this.status == AmendmentStatus.REQUESTED;
     }
 
+    /**
+     * Determines whether the amendment is open, meaning it can be confirmed or declined
+     *
+     * @return true if the amendment is open, otherwise false
+     */
     public boolean isOpen() {
         return status == AmendmentStatus.REQUESTED || status == AmendmentStatus.ON_REQUEST;
     }
