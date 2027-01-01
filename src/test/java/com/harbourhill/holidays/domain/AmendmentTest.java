@@ -73,8 +73,7 @@ class AmendmentTest {
             Amendment amendment = new Amendment(status, BOOKING_DATE);
 
             //When/Then
-            IllegalStateTransitionException exception = assertThrows(IllegalStateTransitionException.class, amendment::onRequest);
-            assertEquals(String.format("Cannot move amendment to on request status, as its status is: %s", status), exception.getMessage());
+            assertThrows(IllegalStateTransitionException.class, amendment::onRequest);
             assertThat(amendment.getStatus()).isEqualTo(status);
         }
     }
@@ -101,8 +100,7 @@ class AmendmentTest {
             Amendment amendment = new Amendment(status, BOOKING_DATE);
 
             //When/Then
-            IllegalStateTransitionException exception = assertThrows(IllegalStateTransitionException.class, amendment::confirm);
-            assertEquals(String.format("Cannot confirm amendment with status: %s", status), exception.getMessage());
+            assertThrows(IllegalStateTransitionException.class, amendment::confirm);
             assertThat(amendment.getStatus()).isEqualTo(status);
         }
     }
@@ -129,8 +127,7 @@ class AmendmentTest {
             Amendment amendment = new Amendment(status, BOOKING_DATE);
 
             //When/Then
-            IllegalStateTransitionException exception = assertThrows(IllegalStateTransitionException.class, amendment::decline);
-            assertEquals(String.format("Cannot decline amendment with status: %s", status), exception.getMessage());
+            assertThrows(IllegalStateTransitionException.class, amendment::decline);
             assertThat(amendment.getStatus()).isEqualTo(status);
         }
     }

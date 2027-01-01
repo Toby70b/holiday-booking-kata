@@ -35,6 +35,36 @@ class BookingTest {
             assertThat(booking.getReference()).startsWith(HOTEL_BOOKING_REFERENCE_PREFIX);
             assertThat(booking.getReference().length()).isEqualTo(HOTEL_BOOKING_REFERENCE_EXPECTED_LENGTH);
         }
+
+        @Test
+        void booking_cannot_be_created_without_reference() {
+            //When/Then
+            NullPointerException exception = assertThrows(NullPointerException.class,
+                    () -> new Booking(null, BookingStatus.CONFIRMED, null, BOOKING_DATE));
+            assertThat(exception).hasMessageStartingWith("reference ");
+        }
+
+        @Test
+        void booking_cannot_be_created_without_status() {
+            //Given
+            BookingReference reference = new BookingReference("HH123456");
+
+            //When/Then
+            NullPointerException exception = assertThrows(NullPointerException.class,
+                    () -> new Booking(reference, null, null, BOOKING_DATE));
+            assertThat(exception).hasMessageStartingWith("bookingStatus ");
+        }
+
+        @Test
+        void booking_cannot_be_created_without_booking_date() {
+            //Given
+            BookingReference reference = new BookingReference("HH123456");
+
+            //When/Then
+            NullPointerException exception = assertThrows(NullPointerException.class,
+                    () -> new Booking(reference, BookingStatus.CONFIRMED, null, null));
+            assertThat(exception).hasMessageStartingWith("bookingDate ");
+        }
     }
 
     @Nested
@@ -237,12 +267,26 @@ class BookingTest {
 
     @Nested
     class AmendmentOnRequest {
+
+        @Test
+        void amendment_on_request_updates_amendment_status() {
+            //Given
+            Booking booking = createConfirmedBookingWithNoAmendment();
+            booking.amend(new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6)));
+
+            //When
+            booking.awaitAmendmentDecision();
+
+            //Then
+            assertThat(booking.getAmendment().getStatus()).isEqualTo(AmendmentStatus.ON_REQUEST);
+        }
+
         @Test
         void amendment_on_request_does_not_change_booking_dates() {
             //Given
             Booking booking = createConfirmedBookingWithNoAmendment();
             BookingDate expectedBookingDate = new BookingDate(booking.getBookingDate().checkIn(), booking.getBookingDate().checkOut());
-            booking.amend(BOOKING_DATE);
+            booking.amend(new BookingDate(LocalDate.now().plusDays(5), LocalDate.now().plusDays(6)));
 
             //When
             booking.awaitAmendmentDecision();

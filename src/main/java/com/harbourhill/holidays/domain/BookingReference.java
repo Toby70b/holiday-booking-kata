@@ -1,6 +1,7 @@
 package com.harbourhill.holidays.domain;
 
 import com.harbourhill.holidays.util.BookingReferenceGenerator;
+import lombok.NonNull;
 
 /**
  * Value object representing the reference for a booking. This is used between HH and the customer to uniquely identify
@@ -8,7 +9,7 @@ import com.harbourhill.holidays.util.BookingReferenceGenerator;
  *
  * @param reference the reference for the booking. Must be non-null
  */
-public record BookingReference(String reference) {
+public record BookingReference(@NonNull String reference) {
 
     /**
      * Factory method to create a hotel booking reference following HH's standards. Must be used whenever creating a
