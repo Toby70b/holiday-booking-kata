@@ -3,6 +3,7 @@ package com.harbourhill.holidays.domain;
 import com.harbourhill.holidays.domain.exceptions.IllegalStateTransitionException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NonNull;
 
 /**
  * Entity that represents an amendment to a booking
@@ -11,7 +12,10 @@ import lombok.Getter;
 @Getter
 public class Amendment {
 
+    @NonNull
     private AmendmentStatus status;
+
+    @NonNull
     private final BookingDate amendmentDate;
 
     /**
