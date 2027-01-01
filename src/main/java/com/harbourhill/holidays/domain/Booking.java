@@ -60,7 +60,7 @@ public class Booking {
     public void confirmAmendment() {
         if (amendment == null) {
             log.error("Attempted to confirm amendment for booking [{}] but no amendment was present", reference.reference());
-            throw new AmendmentNotFoundException("Amendment to confirm amendment found for booking " + "[" + reference.reference() + "] but none was found");
+            throw new AmendmentNotFoundException("Attempted to confirm amendment for booking " + "[" + reference.reference() + "] but none was found");
         }
 
         log.debug("Confirming amendment for booking [{}]", reference.reference());
